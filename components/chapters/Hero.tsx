@@ -1,0 +1,110 @@
+"use client";
+import { useRef } from "react";
+import { gsap, useGSAP } from "@/lib/gsap";
+import { HERO } from "@/lib/site";
+import Star from "../Star";
+
+const SEEN = "dx-intro-seen";
+
+/**
+ * Chapter 1 - Identity.
+ * Content is in the DOM at first paint. The intro (about 1.6s) is skippable by any input and shortened on revisit:
+ * the lockup sits in the field exactly as in the logo, then travels to the header slot while the headline rises through masks.
+ */
+export default function Hero() {
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const q = gsap.utils.selector(root);
+      const html = document.documentElement;
+      const brand = document.getElementById("brand-slot");
+      const lock = root.current?.querySelector<HTMLElement>(".hero-lockup");
+      const chrome = Array.from(document.querySelectorAll<HTMLElement>(".nav, .chapter-label, .brand-lab"));
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let seen = false;
+      try {
+        seen = sessionStorage.getItem(SEEN) === "1";
+      } catch {}
+
+      const finish = () => {
+        html.classList.remove("anim");
+        gsap.set([...q(".hero-line > span"), ".hero-copy", ".hero-cue", lock, brand, ...chrome].filter(Boolean) as gsap.TweenTarget[], { clearProps: "all" });
+        if (lock) lock.style.opacity = "0";
+      };
+      if (reduced || !brand || !lock) {
+        finish();
+        return;
+      }
+
+      const from = lock.getBoundingClientRect();
+      const to = brand.getBoundingClientRect();
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+      const s = to.width / from.width;
+
+      gsap.set(brand, { opacity: 0 });
+      gsap.set(lock, { opacity: 0, scale: 0.94 });
+      gsap.set(chrome, { opacity: 0, y: -8 });
+      gsap.set(q(".hero-line > span"), { yPercent: 108 });
+      gsap.set([".hero-copy", ".hero-cue"], { opacity: 0, y: 24 });
+
+      const tl = gsap.timeline({
+        defaults: { ease: "power3.out" },
+        onComplete: () => {
+          try {
+            sessionStorage.setItem(SEEN, "1");
+          } catch {}
+          finish();
+        },
+      });
+
+      const k = seen ? 0.45 : 1;
+      tl.to(lock, { opacity: 1, scale: 1, duration: 0.55 * k })
+        .to(lock, { x: dx, y: dy, scale: s, duration: 0.85 * k, ease: "expo.inOut" }, ">0.35")
+        .to(brand, { opacity: 1, duration: 0.01 }, "<0.8")
+        .to(q(".hero-line > span"), { yPercent: 0, duration: 1.0 * k, stagger: 0.09, ease: "expo.out" }, "<-0.35")
+        .to(chrome, { opacity: 1, y: 0, duration: 0.6 * k, stagger: 0.05 }, "<0.3")
+        .to([".hero-copy", ".hero-cue"], { opacity: 1, y: 0, duration: 0.7 * k, stagger: 0.1 }, "<0.15");
+
+      const skip = () => tl.timeScale(8);
+      window.addEventListener("pointerdown", skip, { once: true });
+      window.addEventListener("keydown", skip, { once: true });
+      window.addEventListener("wheel", skip, { once: true, passive: true });
+      const safety = window.setTimeout(() => tl.progress(1), 5000);
+
+      return () => {
+        window.clearTimeout(safety);
+        window.removeEventListener("pointerdown", skip);
+        window.removeEventListener("keydown", skip);
+        window.removeEventListener("wheel", skip);
+        html.classList.remove("anim");
+      };
+    },
+    { scope: root },
+  );
+
+  return (
+    <section ref={root} className="hero" data-chapter="identity" id="identity">
+      <div className="hero-shade" aria-hidden="true" />
+
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="hero-lockup" src="/brand/deusx-lockup.png" alt="" width={756} height={329} aria-hidden="true" />
+
+      <h1 className="hero-title" aria-label={HERO.headline.join(" ")}>
+        {HERO.headline.map((line, i) => (
+          <span className="hero-line" key={line} aria-hidden="true">
+            <span className={i === 1 ? "is-bold" : undefined}>{line}</span>
+          </span>
+        ))}
+      </h1>
+
+      <p className="hero-copy">{HERO.copy}</p>
+
+      <a className="hero-cue" href="#possibility" aria-label="Continue to the next chapter">
+        <span className="mono">Scroll</span>
+        <Star className="star-cue" />
+      </a>
+    </section>
+  );
+}
