@@ -47,16 +47,6 @@ function PhoneArt({ p }: { p: ProjectRecord }) {
   );
 }
 
-/** Ids of the captures a project's composition already shows, so galleries do not repeat them. */
-export function usedShotIds(p: ProjectRecord): string[] {
-  const desk = p.shots.filter((s) => s.kind !== "phone");
-  const phones = p.shots.filter((s) => s.kind === "phone");
-  if (p.layout === "portrait" && phones.length) return phones.slice(0, 3).map((s) => s.id);
-  if (p.layout === "stack" && desk[0] && phones[0]) return [desk[0].id, phones[0].id];
-  const first = desk[0] ?? phones[0];
-  return first ? [first.id] : [];
-}
-
 /**
  * Composes a project's captures according to its layout, so no two neighbouring projects look alike.
  *  landscape: one wide browser frame.   portrait: phones side by side.

@@ -10,3 +10,5 @@ export const field = {
   px: 0.5,
   py: 0.5,
 };
+
+if (typeof window !== "undefined" && process.env.NODE_ENV !== "production") (window as unknown as { __field: typeof field }).__field = field;

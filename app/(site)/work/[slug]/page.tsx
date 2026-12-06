@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProjectBySlug, getProjects } from "@/lib/store";
-import Composition, { ShotFrame, usedShotIds } from "@/components/work/Device";
+import Composition from "@/components/work/Device";
+import Gallery from "@/components/work/Gallery";
 import Reveal from "@/components/work/Reveal";
 import SetTheme from "@/components/SetTheme";
 import { TLink } from "@/components/PageTransition";
@@ -48,8 +49,6 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
   const i = projects.findIndex((x) => x.slug === p.slug);
   const next = projects[(i + 1) % projects.length];
   const c = p.palette;
-  const used = usedShotIds(p);
-  const more = p.shots.filter((s) => !used.includes(s.id));
   const engineered = [...p.engineering];
   let n = 0;
   const num = () => String(++n).padStart(2, "0");
@@ -159,16 +158,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
         )}
       </Section>
 
-      {more.length > 0 && (
-        <div className="cs-gallery">
-          {more.map((s, k) => (
-            <Reveal key={s.id} className={`cs-shot cs-shot-${s.kind} cs-shot-${k % 2 ? "b" : "a"}`}>
-              <ShotFrame shot={s} p={p} />
-              {s.caption && <p className="mono cs-cap">{s.caption}</p>}
-            </Reveal>
-          ))}
-        </div>
-      )}
+      <Gallery p={p} />
 
       {p.stack.length > 0 && (
         <Section n={num()} title="Technology stack">
