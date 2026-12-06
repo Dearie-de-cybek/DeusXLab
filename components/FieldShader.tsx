@@ -49,7 +49,7 @@ float noise(vec2 p){
 }
 float fbm(vec2 p){
   float a = 0.5, s = 0.0;
-  for (int i = 0; i < 4; i++){ s += a * noise(p); p *= 2.02; a *= 0.5; }
+  for (int i = 0; i < 3; i++){ s += a * noise(p); p *= 2.02; a *= 0.5; }
   return s;
 }
 
@@ -112,7 +112,11 @@ export default function FieldShader({ onReady }: { onReady?: () => void }) {
     });
     const mesh = new Mesh(gl, { geometry: new Triangle(gl), program });
 
+    // Adaptive quality: the field is atmosphere, never worth a dropped scroll frame.
+    const LEVELS = [0.5, 0.36, 0.25];
+    let level = 0;
     const resize = () => {
+      renderer.dpr = LEVELS[level];
       renderer.setSize(window.innerWidth, window.innerHeight);
       program.uniforms.uRes.value = [gl.canvas.width, gl.canvas.height];
     };
@@ -127,14 +131,24 @@ export default function FieldShader({ onReady }: { onReady?: () => void }) {
 
     let raf = 0;
     let last = 0;
+    let lastScroll = 0;
+    let slow = 0;
+    let cost = 0;
+    const onScroll = () => {
+      lastScroll = performance.now();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
     let first = true;
     let sx = 0.5;
     let sy = 0.5;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       if (document.hidden || field.live < 0.5) return;
-      if (now - last < 33) return; // ~30fps is plenty for a slow field
+      // 30fps at rest, 15fps while the page is moving: scrolling gets the main thread and the GPU.
+      const scrolling = now - lastScroll < 140;
+      if (now - last < (scrolling ? 66 : 33)) return;
       last = now;
+      const t0 = performance.now();
       sx += (field.px - sx) * 0.08;
       sy += (field.py - sy) * 0.08;
       program.uniforms.uTime.value = now * 0.001;
@@ -147,6 +161,16 @@ export default function FieldShader({ onReady }: { onReady?: () => void }) {
         cancelAnimationFrame(raf); // shader failed: keep the poster
         return;
       }
+      // Measure how long the draw takes to submit; when it stays heavy, step the resolution down, then stop.
+      cost = cost * 0.7 + (performance.now() - t0) * 0.3;
+      slow = cost > 6 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 6) {
+        slow = 0;
+        if (level < LEVELS.length - 1) {
+          level++;
+          resize();
+        }
+      }
       if (first) {
         first = false;
         onReady?.();
@@ -158,6 +182,7 @@ export default function FieldShader({ onReady }: { onReady?: () => void }) {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
     };
   }, [onReady]);
 

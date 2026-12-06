@@ -310,7 +310,7 @@ export function ShotsEditor({ shots, onChange }: { shots: ShotRow[]; onChange: (
         onChange={onChange}
         addLabel=""
         empty="No captures yet. The site shows abstract artwork until you add some."
-        make={() => ({ id: uid(), src: "", kind: "desktop", caption: "", w: 1440, h: 900 })}
+        make={() => ({ id: uid(), src: "", kind: "desktop" as const, caption: "", w: 1440, h: 900 })}
         render={(s, set) => (
           <div className="ad-shotrow">
             {/* eslint-disable-next-line @next/next/no-img-element */}

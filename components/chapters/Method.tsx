@@ -42,6 +42,7 @@ export default function Method() {
     () => {
       const mm = gsap.matchMedia();
       mm.add({ reduce: REDUCED, motion: MOTION }, (ctx) => {
+        let last = -1;
         const els = gsap.utils.toArray<SVGRectElement>(".mt-cell");
         const set = (st: St) => gsap.set(els, { x: st.x, y: st.y, scale: st.s, opacity: st.o, fill: st.fill, attr: { rx: st.r } });
         set(STAGES[0]);
@@ -56,11 +57,17 @@ export default function Method() {
           scrollTrigger: {
             trigger: root.current,
             start: "top top",
-            end: () => `+=${innerHeight * 5}`,
+            end: () => `+=${innerHeight * 4}`,
             pin: true,
-            scrub: 0.7,
+            scrub: 0.35,
             anticipatePin: 1,
-            onUpdate: (self) => setActive(Math.min(5, Math.floor(self.progress * 6 + 0.12))),
+            onUpdate: (self) => {
+              const i = Math.min(5, Math.floor(self.progress * 6 + 0.12));
+              if (i !== last) {
+                last = i;
+                setActive(i);
+              }
+            },
           },
         });
         tl.to({}, { duration: 6 }, 0); // fixes timeline length to 6 units

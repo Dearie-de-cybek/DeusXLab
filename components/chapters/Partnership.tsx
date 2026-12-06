@@ -31,7 +31,7 @@ export default function Partnership({ email: CONTACT_EMAIL }: { email: string })
         }
         gsap.set(".pt-hole", { svgOrigin: "50 50", scale: 0.3 });
         gsap
-          .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".pt-open", start: "top top", end: "bottom bottom", scrub: 0.6 } })
+          .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: ".pt-open", start: "top top", end: "bottom bottom", scrub: 0.35 } })
           .to(".pt-hole", { scale: 6, rotate: 90, duration: 0.7, ease: "power2.in" }, 0)
           .fromTo(".pt-open-copy", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.25 }, 0.55);
       });

@@ -25,7 +25,7 @@ export default function Possibility() {
         const words = gsap.utils.toArray<HTMLElement>(".poss-word");
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom bottom", scrub: 0.6 },
+          scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom bottom", scrub: 0.35 },
         });
         gsap.set(panel, { clipPath: "circle(0% at 74% 56%)" });
         tl.to(panel, { clipPath: "circle(150% at 74% 56%)", duration: 0.28 }, 0)

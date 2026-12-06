@@ -23,6 +23,7 @@ export default function Creation({ projects }: { projects: ProjectRecord[] }) {
       mm.add({ reduce: REDUCED, motion: MOTION }, (ctx) => {
         if (ctx.conditions?.reduce) return;
         const veil = root.current!.querySelector(".cr-veil");
+        let last = -1;
         gsap.timeline({
           scrollTrigger: {
             trigger: root.current,
@@ -31,7 +32,13 @@ export default function Creation({ projects }: { projects: ProjectRecord[] }) {
             pin: true,
             scrub: true,
             anticipatePin: 1,
-            onUpdate: (self) => setActive(Math.min(N - 1, Math.floor(self.progress * (N + 0.4)))),
+            onUpdate: (self) => {
+              const i = Math.min(N - 1, Math.floor(self.progress * (N + 0.4)));
+              if (i !== last) {
+                last = i;
+                setActive(i);
+              }
+            },
           },
         }).fromTo(veil, { opacity: 0 }, { opacity: 1, ease: "power1.in", duration: 0.12 }, 0.88);
       });
