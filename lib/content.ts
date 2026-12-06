@@ -1,40 +1,113 @@
 /**
- * Content model. Everything here is either (a) observed on the live product / store listing,
+ * Content model. Everything here is either (a) observed on the live product / store listing / project repository,
  * (b) stated by the studio in chat, or (c) explicitly marked "pending".
  * Do not add metrics, client quotes or dates that were not supplied.
  */
 
 export type ArtKind = "horizon" | "graticule" | "facade" | "wave" | "route" | "contour";
+/** How a project's screenshots are composed in the editorial layout. */
+export type Layout = "landscape" | "portrait" | "bleed" | "stack";
+export type ShotKind = "desktop" | "phone" | "plain";
+export type Shot = { id: string; src: string; kind: ShotKind; caption: string; w: number; h: number };
 
 export type Project = {
   slug: string;
   title: string;
   client: string;
-  kind: "Website" | "Website + CMS" | "Mobile app";
+  kind: "Website" | "Website + CMS" | "Mobile app" | "Platform";
+  /** Disciplines. Drive the archive's discipline filter. */
   tags: string[];
+  /** Sector the product serves. Drives the archive's industry filter. */
+  industry: string;
   tagline: string;
+  /** What it is and who it serves. */
+  overview: string;
+  layout: Layout;
+  /** Relevant technologies only. Leave empty when not known. */
+  stack: string[];
   /** Approximate, taken from first-screen renders / store art. Replace with brand tokens when supplied. */
   palette: { bg: string; fg: string; accent: string; accent2: string };
   art: ArtKind;
+  /** Real captures. The first one is the hero. Abstract artwork shows when there are none. */
+  shots: Shot[];
   links: { live?: string; play?: string };
   credit: { label: string; confirmed: boolean };
   observed: string[];
   design: string[];
   engineering: string[];
-  /** Real captures pending. Plates render abstract placeholder artwork until these exist. */
   hasRealVisuals: boolean;
 };
 
+const shot = (slug: string, file: string, kind: ShotKind, caption: string): Shot => ({
+  id: `${slug}-${file}`,
+  src: `/work/${slug}/${file}.webp`,
+  kind,
+  caption,
+  w: kind === "phone" ? 640 : 1440,
+  h: kind === "phone" ? 1385 : 900,
+});
+
 export const projects: Project[] = [
+  {
+    slug: "yuwa-hair-world",
+    title: "Yuwa Hair World",
+    client: "Yuwa Hair World, Adelaide",
+    kind: "Platform",
+    tags: ["Web", "Mobile", "FinTech", "Backend", "Business systems"],
+    industry: "Beauty & Wellness",
+    tagline: "A braiding studio's website, booking engine, CRM and two phone apps, run as one system.",
+    overview:
+      "Yuwa Hair World is a hair and beauty studio in Adelaide. DeusX built the website clients book through, the CRM the studio runs from, a customer app, and a staff app. All four share one booking and payment engine.",
+    layout: "stack",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion", "SQLite", "Stripe", "Expo", "React Native", "Resend"],
+    palette: { bg: "#cd1061", fg: "#fff7f9", accent: "#ffe283", accent2: "#fc90bc" },
+    art: "horizon",
+    shots: [
+      shot("yuwa-hair-world", "desktop-1", "desktop", "Home page"),
+      shot("yuwa-hair-world", "phone-1", "phone", "Home on a phone"),
+      shot("yuwa-hair-world", "desktop-2", "desktop", "Lookbook and statement"),
+      shot("yuwa-hair-world", "phone-booking", "phone", "Booking: choose a service"),
+      shot("yuwa-hair-world", "booking-desktop", "desktop", "Booking on desktop"),
+    ],
+    links: {},
+    credit: { label: "Designed and engineered by DeusX", confirmed: true },
+    observed: [
+      "Public website: story, services, lookbook, the app, journal and contact, with a pink editorial design system.",
+      "Three-step online booking: service, date and time, then details and payment.",
+      "Studio CRM at /admin: today, calendar, bookings, clients, payments, team and hours, website and app content, photos and messages.",
+      "Customer phone app (Expo, React Native) that books through the same API, with saved looks, visits and local reminders.",
+      "Staff phone app for the owner and stylists: diary, phone and walk-in bookings, takings, and payment by QR code or link.",
+    ],
+    design: [
+      "One pink system across website and apps: Fraunces for display, League Gothic for shouted headings, rounded colour-coded tiles.",
+      "App designed as photo-rich bento and pin grids inside a fixed frame that always says where you are and what to do next.",
+      "The staff app uses a dark header so staff can tell it apart from the customer app.",
+    ],
+    engineering: [
+      "A time is offered only when a stylist who does that service is working and free.",
+      "Clients pay the booking fee or, if switched on, the full price, through Stripe Checkout.",
+      "Cancellation rules are enforced in code: enough notice refunds everything paid online; later or no-show keeps only the fee. Each booking keeps the fee and rules it was made under.",
+      "Owner and stylist roles are enforced by the server: stylists see their own diary and clients and cannot refund or see takings.",
+      "Studio staff edit words, photos, services, prices and terms in the CRM; changes reach the website at once and the apps the next time they open.",
+      "Uploaded photos are resized and have location data removed. Client details can be erased on request.",
+    ],
+    hasRealVisuals: true,
+  },
   {
     slug: "tbc-online",
     title: "TBC online",
     client: "The Beacon Centre",
     kind: "Mobile app",
     tags: ["Mobile", "FinTech", "Backend"],
+    industry: "Faith & Community",
     tagline: "A church in your pocket: sermons, live service, devotional, groups and giving.",
+    overview:
+      "The Beacon Centre's church app. Members watch and listen on demand, join the live service, read the daily devotional, find a group and give, without needing an account. Published on Google Play by DeusX Labs.",
+    layout: "portrait",
+    stack: [],
     palette: { bg: "#0b2b27", fg: "#e6f2ee", accent: "#2fbfa8", accent2: "#f2674f" },
     art: "wave",
+    shots: [],
     links: { play: "https://play.google.com/store/apps/details?id=org.thebeaconcentre.app" },
     credit: { label: "Published on Google Play by DeusX Labs", confirmed: true },
     observed: [
@@ -62,9 +135,15 @@ export const projects: Project[] = [
     client: "Airfree Geospatial",
     kind: "Website + CMS",
     tags: ["Web", "Business systems", "Backend"],
+    industry: "Geospatial",
     tagline: "A geospatial company site, and the CMS the client runs it with.",
+    overview:
+      "Airfree Geospatial is an Australian geospatial company. The project pairs its public website with a custom CMS, so the client edits pages, services, projects and the newsletter without a developer.",
+    layout: "landscape",
+    stack: [],
     palette: { bg: "#0a1630", fg: "#e9eef8", accent: "#4a86c0", accent2: "#e8a44a" },
     art: "graticule",
+    shots: [shot("airfree-geospatial", "desktop-1", "desktop", "Public site hero"), shot("airfree-geospatial", "phone-1", "phone", "On a phone")],
     links: { live: "https://airfree-zeta.vercel.app" },
     credit: { label: "Role to be confirmed", confirmed: false },
     observed: [
@@ -82,7 +161,7 @@ export const projects: Project[] = [
       "Content model editable without a developer, with versioning.",
       "Subscriber management and email broadcast from the company mailbox.",
     ],
-    hasRealVisuals: false,
+    hasRealVisuals: true,
   },
   {
     slug: "hebron-hotels",
@@ -90,9 +169,14 @@ export const projects: Project[] = [
     client: "Hebron Hotels & Suites, Owerri",
     kind: "Website",
     tags: ["Web", "Next.js"],
+    industry: "Hospitality",
     tagline: "A Next.js hotel site: seven room types, a booking bar and a filtered gallery.",
+    overview: "A hotel in Owerri, Nigeria, with seven room categories, a booking bar and a filtered gallery, built on Next.js.",
+    layout: "bleed",
+    stack: ["Next.js"],
     palette: { bg: "#0e0b09", fg: "#f3ece1", accent: "#e8a24a", accent2: "#b4562c" },
     art: "facade",
+    shots: [shot("hebron-hotels", "desktop-1", "desktop", "Hero with booking bar"), shot("hebron-hotels", "desktop-2", "desktop", "Our story"), shot("hebron-hotels", "phone-1", "phone", "On a phone")],
     links: { live: "https://hebronhotels.com.ng/" },
     credit: { label: "Role to be confirmed", confirmed: false },
     observed: [
@@ -101,11 +185,9 @@ export const projects: Project[] = [
       "Gallery filtered by Rooms, Facilities, Dining, Events and Exterior.",
       "Events, membership and package sections.",
     ],
-    design: [
-      "Near-black base, warm amber exterior photography, italic accent words in the headlines.",
-    ],
+    design: ["Near-black base, warm amber exterior photography, italic accent words in the headlines."],
     engineering: ["Built on Next.js with optimised images; click-to-call and enquiry paths."],
-    hasRealVisuals: false,
+    hasRealVisuals: true,
   },
   {
     slug: "wayfarian",
@@ -113,9 +195,14 @@ export const projects: Project[] = [
     client: "wayfarianteam",
     kind: "Mobile app",
     tags: ["Mobile"],
+    industry: "Travel",
     tagline: "A travel diary that maps where you have been.",
+    overview: "A travel diary app. Travellers keep a journal per trip, attach photos, pin places on a map and keep trip details such as dates, weather and expenses.",
+    layout: "portrait",
+    stack: [],
     palette: { bg: "#12213f", fg: "#f2ede2", accent: "#f3a21b", accent2: "#5ea0d6" },
     art: "route",
+    shots: [],
     links: { play: "https://play.google.com/store/apps/details?id=com.wayfarian.wayfarianadventures" },
     credit: { label: "Role to be confirmed", confirmed: false },
     observed: [
@@ -134,9 +221,14 @@ export const projects: Project[] = [
     client: "JO Education Consultant, Warri",
     kind: "Website",
     tags: ["Web"],
+    industry: "Education",
     tagline: "Study-abroad guidance for four countries, organised into one clear site.",
+    overview: "A study-abroad and migration advisory in Warri, Nigeria. The site guides people to the UK, Australia, Canada and New Zealand and gets them into a consultation.",
+    layout: "landscape",
+    stack: ["Static HTML"],
     palette: { bg: "#0b1f4a", fg: "#eaf0ff", accent: "#2f6bff", accent2: "#f0b34a" },
     art: "contour",
+    shots: [shot("jo-education-consultant", "desktop-1", "desktop", "Home page"), shot("jo-education-consultant", "phone-1", "phone", "On a phone")],
     links: { live: "https://joeducationconsultant.com.ng/" },
     credit: { label: "Role to be confirmed", confirmed: false },
     observed: [
@@ -147,7 +239,7 @@ export const projects: Project[] = [
     ],
     design: ["Deep navy over a dark library photograph; destinations indexed with coordinates."],
     engineering: ["Multi-page static site with skip link, responsive navigation and anchor routing."],
-    hasRealVisuals: false,
+    hasRealVisuals: true,
   },
   {
     slug: "paringa-park-view",
@@ -155,9 +247,14 @@ export const projects: Project[] = [
     client: "Paringa Park View, Adelaide Hills",
     kind: "Website",
     tags: ["Web"],
+    industry: "Agriculture",
     tagline: "A sixth-generation dairy farm, with tours and enquiries online.",
+    overview: "A dairy farm in the Adelaide Hills, farmed since 1846. The site presents the milk, the practice and farm tours, and routes enquiries from the page a visitor came from.",
+    layout: "bleed",
+    stack: ["Static HTML"],
     palette: { bg: "#e4eda0", fg: "#1b2410", accent: "#4c7bb0", accent2: "#a64b2a" },
     art: "horizon",
+    shots: [shot("paringa-park-view", "desktop-1", "desktop", "Home page"), shot("paringa-park-view", "phone-1", "phone", "On a phone")],
     links: { live: "https://paringaviewpark.com.au/" },
     credit: { label: "Role to be confirmed", confirmed: false },
     observed: [
@@ -167,7 +264,7 @@ export const projects: Project[] = [
     ],
     design: ["Light serif display over full-bleed paddock and sky photography; lime-yellow ticker."],
     engineering: ["Static multi-page site with contextual enquiry routing."],
-    hasRealVisuals: false,
+    hasRealVisuals: true,
   },
 ];
 
@@ -188,28 +285,28 @@ export const capabilities: Capability[] = [
     name: "End-to-end technology partnerships",
     line: "One team from first conversation to live system, accountable for the whole chain.",
     links: [1, 2, 3, 4, 5, 6, 7],
-    seenIn: ["hebron-hotels"],
+    seenIn: ["yuwa-hair-world", "hebron-hotels"],
   },
   {
     id: "fintech",
     name: "FinTech development",
     line: "Payments, ledgers and money movement built to be verified, not assumed.",
     links: [2, 4, 5, 7],
-    seenIn: ["tbc-online"],
+    seenIn: ["tbc-online", "yuwa-hair-world"],
   },
   {
     id: "backend",
     name: "Backend engineering",
     line: "The services, data and APIs that every interface quietly depends on.",
     links: [1, 3, 4, 7],
-    seenIn: ["tbc-online", "airfree-geospatial"],
+    seenIn: ["tbc-online", "airfree-geospatial", "yuwa-hair-world"],
   },
   {
     id: "business",
     name: "Business systems",
     line: "Internal tools and workflows that replace spreadsheets and hand-offs.",
     links: [2, 4, 6],
-    seenIn: ["airfree-geospatial"],
+    seenIn: ["airfree-geospatial", "yuwa-hair-world"],
   },
   {
     id: "integration",

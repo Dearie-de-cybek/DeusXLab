@@ -2,7 +2,6 @@
 import { useRef, useState } from "react";
 import { gsap, useGSAP, MOTION, REDUCED } from "@/lib/gsap";
 import { capabilities } from "@/lib/content";
-import { CONTACT_EMAIL } from "@/lib/site";
 import { STAR_PATH } from "../Star";
 
 const STATEMENTS = [
@@ -14,7 +13,7 @@ const STATEMENTS = [
 /**
  * Chapter 6 - Partnership. The star opens as an aperture onto the field, then About, then the contact as a sentence.
  */
-export default function Partnership() {
+export default function Partnership({ email: CONTACT_EMAIL }: { email: string }) {
   const root = useRef<HTMLElement>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [name, setName] = useState("");
@@ -119,14 +118,9 @@ export default function Partnership() {
           <button className="pt-send" type="submit" disabled={!href}>
             Send this sentence <span aria-hidden="true">{"→"}</span>
           </button>
-          {!href && <p className="mono pt-warn">Contact address not set yet. Add NEXT_PUBLIC_CONTACT_EMAIL.</p>}
+          {!href && <p className="mono pt-warn">Contact address not set yet. Set it in the CRM under Site.</p>}
         </form>
       </div>
-
-      <footer className="pt-foot">
-        <span className="mono">DeusX Lab</span>
-        <span className="mono">Ideas become systems. Systems move businesses forward.</span>
-      </footer>
     </section>
   );
 }

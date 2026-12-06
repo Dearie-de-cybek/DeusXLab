@@ -1,84 +1,81 @@
 "use client";
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "motion/react";
-import { projects } from "@/lib/content";
+import type { ProjectRecord } from "@/lib/schema";
 import { TLink } from "../PageTransition";
-import Plate from "./Plate";
 import PlateArt from "./PlateArt";
 
-const ALL = "All";
+const ALL = "All projects";
 
-/** Archive: a typographic Index (hover previews follow the pointer) or large Plates. Filter by discipline. */
-export default function Archive() {
-  const [view, setView] = useState<"index" | "plates">("index");
-  const [tag, setTag] = useState(ALL);
+/** Archive: filter by industry or discipline, then a typographic index with a pointer-following preview. */
+export default function Archive({ projects }: { projects: ProjectRecord[] }) {
+  const [filter, setFilter] = useState<{ type: "all" | "industry" | "tag"; value: string }>({ type: "all", value: ALL });
   const [hover, setHover] = useState<string | null>(null);
 
-  const tags = useMemo(() => [ALL, ...Array.from(new Set(projects.flatMap((p) => p.tags)))], []);
-  const list = projects.filter((p) => tag === ALL || p.tags.includes(tag));
+  const industries = useMemo(() => Array.from(new Set(projects.map((p) => p.industry).filter(Boolean))), [projects]);
+  const tags = useMemo(() => Array.from(new Set(projects.flatMap((p) => p.tags))), [projects]);
+  const list = projects.filter((p) => filter.type === "all" || (filter.type === "industry" ? p.industry === filter.value : p.tags.includes(filter.value)));
 
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 220, damping: 26 });
   const sy = useSpring(my, { stiffness: 220, damping: 26 });
   const hp = projects.find((p) => p.slug === hover);
+  const on = (type: "all" | "industry" | "tag", value: string) => filter.type === type && filter.value === value;
 
   return (
-    <div className="ar">
+    <div className="ar" id="archive">
+      <div className="ar-top">
+        <p className="mono">Archive</p>
+        <p className="mono ar-n" aria-live="polite">
+          {list.length} of {projects.length}
+        </p>
+      </div>
       <div className="ar-bar">
-        <div className="ar-tags" role="group" aria-label="Filter by discipline">
-          {tags.map((t) => (
-            <button key={t} type="button" aria-pressed={t === tag} onClick={() => setTag(t)}>
+        <div className="ar-group" role="group" aria-label="Filter by industry">
+          <button type="button" aria-pressed={on("all", ALL)} onClick={() => setFilter({ type: "all", value: ALL })}>
+            {ALL}
+          </button>
+          {industries.map((t) => (
+            <button key={t} type="button" aria-pressed={on("industry", t)} onClick={() => setFilter({ type: "industry", value: t })}>
               {t}
             </button>
           ))}
         </div>
-        <div className="ar-view" role="group" aria-label="View">
-          <button type="button" aria-pressed={view === "index"} onClick={() => setView("index")}>
-            Index
-          </button>
-          <button type="button" aria-pressed={view === "plates"} onClick={() => setView("plates")}>
-            Plates
-          </button>
+        <div className="ar-group ar-group-disc" role="group" aria-label="Filter by discipline">
+          {tags.map((t) => (
+            <button key={t} type="button" aria-pressed={on("tag", t)} onClick={() => setFilter({ type: "tag", value: t })}>
+              {t}
+            </button>
+          ))}
         </div>
       </div>
 
-      {view === "index" ? (
-        <ol
-          className="ar-index"
-          onPointerMove={(e) => {
-            mx.set(e.clientX + 24);
-            my.set(e.clientY - 120);
-          }}
-          onPointerLeave={() => setHover(null)}
-        >
-          {list.map((p, i) => (
-            <li key={p.slug}>
-              <TLink
-                href={`/work/${p.slug}`}
-                color={p.palette.bg}
-                onPointerEnter={() => setHover(p.slug)}
-                onFocus={() => setHover(p.slug)}
-                onBlur={() => setHover(null)}
-              >
-                <span className="mono ar-n">{String(i + 1).padStart(2, "0")}</span>
-                <span className="ar-title">{p.title}</span>
-                <span className="ar-tag">{p.tagline}</span>
-                <span className="mono ar-kind">{p.kind}</span>
-              </TLink>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <div className="ar-plates">
-          {list.map((p, i) => (
-            <Plate key={p.slug} p={p} i={i} className={["p-tall", "p-wide", "p-sq"][i % 3]} />
-          ))}
-        </div>
-      )}
+      <ol
+        className="ar-index"
+        onPointerMove={(e) => {
+          mx.set(e.clientX + 24);
+          my.set(e.clientY - 120);
+        }}
+        onPointerLeave={() => setHover(null)}
+      >
+        {list.map((p, i) => (
+          <li key={p.slug}>
+            <TLink href={`/work/${p.slug}`} color={p.palette.bg} onPointerEnter={() => setHover(p.slug)} onFocus={() => setHover(p.slug)} onBlur={() => setHover(null)}>
+              <span className="mono ar-n">{String(i + 1).padStart(2, "0")}</span>
+              <span className="ar-title">{p.title}</span>
+              <span className="ar-tag">{p.tagline}</span>
+              <span className="mono ar-kind">{p.industry || p.kind}</span>
+              <span className="ar-go" aria-hidden="true">
+                {"→"}
+              </span>
+            </TLink>
+          </li>
+        ))}
+      </ol>
 
       <AnimatePresence>
-        {view === "index" && hp && (
+        {hp && (
           <motion.div
             key="preview"
             className="ar-preview"
@@ -89,12 +86,17 @@ export default function Archive() {
             transition={{ duration: 0.2 }}
             aria-hidden="true"
           >
-            <PlateArt art={hp.art} palette={hp.palette} className="ar-preview-art" />
+            {hp.shots[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={hp.shots[0].src} alt="" className="ar-preview-img" />
+            ) : (
+              <PlateArt art={hp.art} palette={hp.palette} className="ar-preview-art" />
+            )}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {list.length === 0 && <p className="mono">No projects in this discipline yet.</p>}
+      {list.length === 0 && <p className="mono">Nothing here yet.</p>}
     </div>
   );
 }

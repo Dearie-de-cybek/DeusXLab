@@ -1,0 +1,95 @@
+{
+  "identity": {
+    "name": "DeusX Lab",
+    "tagline": "Ideas become systems. Systems move businesses forward.",
+    "contactEmail": "",
+    "phone": "",
+    "location": ""
+  },
+  "seo": {
+    "url": "",
+    "titleTemplate": "%s / DeusX Lab",
+    "defaultTitle": "DeusX Lab",
+    "description": "We design, engineer and integrate digital systems that help ambitious businesses operate, scale and compete.",
+    "ogImage": "",
+    "twitterHandle": "",
+    "themeColor": "#14110f",
+    "indexable": true
+  },
+  "pages": {
+    "home": {
+      "title": "",
+      "description": "",
+      "ogImage": ""
+    },
+    "work": {
+      "title": "",
+      "description": "",
+      "ogImage": ""
+    }
+  },
+  "nav": [
+    {
+      "id": "n1",
+      "label": "Capabilities",
+      "href": "/#creation",
+      "transition": false,
+      "visible": true
+    },
+    {
+      "id": "n2",
+      "label": "Work",
+      "href": "/work",
+      "transition": true,
+      "visible": true
+    },
+    {
+      "id": "n3",
+      "label": "Method",
+      "href": "/#method",
+      "transition": false,
+      "visible": true
+    },
+    {
+      "id": "n4",
+      "label": "Contact",
+      "href": "/#contact",
+      "transition": false,
+      "visible": true
+    }
+  ],
+  "footer": {
+    "blurb": "Ideas become systems. Systems move businesses forward.",
+    "legal": "DeusX Lab",
+    "showEmail": true,
+    "columns": [
+      {
+        "id": "c1",
+        "title": "Studio",
+        "links": [
+          {
+            "id": "f1",
+            "label": "Capabilities",
+            "href": "/#creation"
+          },
+          {
+            "id": "f2",
+            "label": "Work",
+            "href": "/work"
+          },
+          {
+            "id": "f3",
+            "label": "Method",
+            "href": "/#method"
+          },
+          {
+            "id": "f4",
+            "label": "Contact",
+            "href": "/#contact"
+          }
+        ]
+      }
+    ]
+  },
+  "social": []
+}

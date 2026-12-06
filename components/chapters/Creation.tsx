@@ -1,7 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
 import { gsap, useGSAP, MOTION, REDUCED } from "@/lib/gsap";
-import { capabilities, projects } from "@/lib/content";
+import { capabilities } from "@/lib/content";
+import type { ProjectRecord } from "@/lib/schema";
 import { TLink } from "../PageTransition";
 
 const N = capabilities.length;
@@ -12,7 +13,7 @@ const linked = (a: number, b: number) => capabilities[a].links.includes(b) || ca
  * Eight disciplines as one system. Pinned: scroll walks through them; the matrix shows what each one
  * depends on or feeds. It is the real relationship data, not decoration.
  */
-export default function Creation() {
+export default function Creation({ projects }: { projects: ProjectRecord[] }) {
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
 

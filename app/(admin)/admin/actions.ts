@@ -1,0 +1,153 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { checkPassword, endSession, requireAdmin, startSession, adminConfigured } from "@/lib/auth";
+import { getAllProjects, saveProjects, saveSite } from "@/lib/store";
+import type { ProjectRecord, SiteSettings } from "@/lib/schema";
+
+type Result = { ok: true } | { ok: false; error: string };
+
+/** Allows relative paths, anchors, http(s), mailto and tel. Any other scheme (javascript:, data:) is dropped. Bare domains get https. */
+const cleanHref = (v: string) => {
+  const s = (v ?? "").trim();
+  if (!s) return "";
+  if (/^(\/|#|https?:\/\/|mailto:|tel:)/i.test(s)) return s;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^[a-z0-9.-]+:\d+(\/|$)/i.test(s)) return "";
+  return `https://${s}`;
+};
+const str = (v: unknown, max = 600) => String(v ?? "").slice(0, max).trim();
+const list = (v: unknown, max = 40) => (Array.isArray(v) ? v.map((x) => str(x, 400)).filter(Boolean).slice(0, max) : []);
+const color = (v: unknown, fb: string) => (/^#[0-9a-f]{6}$/i.test(String(v)) ? String(v) : fb);
+
+function revalidateSite() {
+  revalidatePath("/", "layout");
+}
+
+export async function login(_: { error?: string } | undefined, fd: FormData) {
+  if (!adminConfigured()) return { error: "ADMIN_PASSWORD is not set on the server." };
+  if (!checkPassword(String(fd.get("password") ?? ""))) {
+    await new Promise((r) => setTimeout(r, 900));
+    return { error: "Wrong password." };
+  }
+  await startSession();
+  redirect("/admin");
+}
+
+export async function logout() {
+  await endSession();
+  redirect("/admin/login");
+}
+
+export async function saveSiteAction(input: SiteSettings): Promise<Result> {
+  await requireAdmin();
+  const s = input;
+  const clean: SiteSettings = {
+    identity: {
+      name: str(s.identity.name, 80) || "DeusX Lab",
+      tagline: str(s.identity.tagline, 200),
+      contactEmail: str(s.identity.contactEmail, 120),
+      phone: str(s.identity.phone, 40),
+      location: str(s.identity.location, 120),
+    },
+    seo: {
+      url: str(s.seo.url, 200).replace(/\/+$/, ""),
+      titleTemplate: str(s.seo.titleTemplate, 120) || "%s",
+      defaultTitle: str(s.seo.defaultTitle, 120),
+      description: str(s.seo.description, 320),
+      ogImage: cleanHref(s.seo.ogImage),
+      twitterHandle: str(s.seo.twitterHandle, 40),
+      themeColor: color(s.seo.themeColor, "#14110f"),
+      indexable: Boolean(s.seo.indexable),
+    },
+    pages: {
+      home: { title: str(s.pages.home.title, 120), description: str(s.pages.home.description, 320), ogImage: cleanHref(s.pages.home.ogImage) },
+      work: { title: str(s.pages.work.title, 120), description: str(s.pages.work.description, 320), ogImage: cleanHref(s.pages.work.ogImage) },
+    },
+    nav: s.nav.slice(0, 12).map((n) => ({ id: n.id, label: str(n.label, 40), href: cleanHref(n.href), transition: Boolean(n.transition), visible: Boolean(n.visible) })).filter((n) => n.label && n.href),
+    footer: {
+      blurb: str(s.footer.blurb, 200),
+      legal: str(s.footer.legal, 120),
+      showEmail: Boolean(s.footer.showEmail),
+      columns: s.footer.columns.slice(0, 4).map((c) => ({
+        id: c.id,
+        title: str(c.title, 40),
+        links: c.links.slice(0, 12).map((l) => ({ id: l.id, label: str(l.label, 40), href: cleanHref(l.href) })).filter((l) => l.label && l.href),
+      })),
+    },
+    social: s.social.slice(0, 12).map((x) => ({ id: x.id, platform: x.platform, label: str(x.label, 40), url: cleanHref(x.url), visible: Boolean(x.visible) })).filter((x) => x.url),
+  };
+  await saveSite(clean);
+  revalidateSite();
+  return { ok: true };
+}
+
+const slugOk = (v: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v);
+
+export async function saveProjectAction(input: ProjectRecord, originalSlug: string | null): Promise<Result> {
+  await requireAdmin();
+  const slug = str(input.slug, 80).toLowerCase();
+  if (!slugOk(slug)) return { ok: false, error: "Slug: lowercase letters, numbers and hyphens only." };
+  if (!str(input.title)) return { ok: false, error: "Title is required." };
+  const all = await getAllProjects();
+  if (slug !== originalSlug && all.some((p) => p.slug === slug)) return { ok: false, error: `Slug "${slug}" is already used.` };
+
+  const p: ProjectRecord = {
+    slug,
+    title: str(input.title, 120),
+    client: str(input.client, 160),
+    kind: (["Website", "Website + CMS", "Mobile app", "Platform"] as const).includes(input.kind) ? input.kind : "Website",
+    tags: list(input.tags, 8),
+    tagline: str(input.tagline, 240),
+    palette: { bg: color(input.palette.bg, "#14110f"), fg: color(input.palette.fg, "#f3ece1"), accent: color(input.palette.accent, "#f9b11f"), accent2: color(input.palette.accent2, "#e62091") },
+    art: (["horizon", "graticule", "facade", "wave", "route", "contour"] as const).includes(input.art) ? input.art : "graticule",
+    links: { ...(input.links.live ? { live: cleanHref(input.links.live) } : {}), ...(input.links.play ? { play: cleanHref(input.links.play) } : {}) },
+    credit: { label: str(input.credit.label, 160), confirmed: Boolean(input.credit.confirmed) },
+    observed: list(input.observed),
+    design: list(input.design),
+    engineering: list(input.engineering),
+    industry: str(input.industry, 60),
+    overview: str(input.overview, 800),
+    layout: (["landscape", "portrait", "bleed", "stack"] as const).includes(input.layout) ? input.layout : "landscape",
+    stack: list(input.stack, 16),
+    shots: (Array.isArray(input.shots) ? input.shots : []).slice(0, 16).map((s) => {
+      const kind = (["desktop", "phone", "plain"] as const).includes(s.kind) ? s.kind : "plain";
+      const dim = (v: unknown, fb: number) => (Number.isFinite(Number(v)) && Number(v) > 0 && Number(v) < 10000 ? Math.round(Number(v)) : fb);
+      return { id: str(s.id, 60) || `s${Math.random().toString(36).slice(2, 8)}`, src: cleanHref(s.src), kind, caption: str(s.caption, 120), w: dim(s.w, kind === "phone" ? 640 : 1440), h: dim(s.h, kind === "phone" ? 1385 : 900) };
+    }).filter((s) => s.src),
+    hasRealVisuals: Boolean(input.hasRealVisuals) || (Array.isArray(input.shots) && input.shots.length > 0),
+    published: Boolean(input.published),
+    problem: str(input.problem, 2000),
+    strategy: str(input.strategy, 2000),
+    outcome: str(input.outcome, 2000),
+    outcomeSource: str(input.outcomeSource, 300),
+    seo: { title: str(input.seo.title, 120), description: str(input.seo.description, 320), ogImage: cleanHref(input.seo.ogImage) },
+  };
+  const idx = originalSlug ? all.findIndex((x) => x.slug === originalSlug) : -1;
+  if (idx >= 0) all[idx] = p;
+  else all.push(p);
+  await saveProjects(all);
+  revalidateSite();
+  return { ok: true };
+}
+
+export async function saveProjectOrder(order: { slug: string; published: boolean }[]): Promise<Result> {
+  await requireAdmin();
+  const all = await getAllProjects();
+  const next = order.map((o) => all.find((p) => p.slug === o.slug)).filter((p): p is ProjectRecord => Boolean(p));
+  const flags = new Map(order.map((o) => [o.slug, o.published]));
+  const out = next.map((p) => ({ ...p, published: flags.get(p.slug) ?? p.published }));
+  // Anything not in the submitted order is kept at the end so a stale tab can never delete a project.
+  for (const p of all) if (!out.some((x) => x.slug === p.slug)) out.push(p);
+  await saveProjects(out);
+  revalidateSite();
+  return { ok: true };
+}
+
+export async function deleteProjectAction(slug: string): Promise<Result> {
+  await requireAdmin();
+  const all = await getAllProjects();
+  await saveProjects(all.filter((p) => p.slug !== slug));
+  revalidateSite();
+  return { ok: true };
+}
+

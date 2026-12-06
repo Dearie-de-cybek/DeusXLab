@@ -1,0 +1,156 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { deleteProjectAction, saveProjectAction } from "@/app/(admin)/admin/actions";
+import { defaultProject, type ProjectRecord } from "@/lib/schema";
+import Composition from "@/components/work/Device";
+import { Area, ColorField, SaveBar, ShotsEditor, Section, Select, StringList, TagInput, Text, Toggle, useDoc } from "./ui";
+
+const KINDS = ["Website", "Website + CMS", "Mobile app", "Platform"] as const;
+const LAYOUTS = ["landscape", "portrait", "bleed", "stack"] as const;
+const INDUSTRIES = ["FinTech", "Hospitality", "Education", "Travel", "Business Systems", "Geospatial", "Beauty & Wellness", "Faith & Community", "Agriculture"];
+const ARTS = ["horizon", "graticule", "facade", "wave", "route", "contour"] as const;
+const TAGS = ["Web", "Mobile", "FinTech", "Backend", "Business systems", "Integration", "Security/Audit", "Cloud", "Next.js"];
+
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+export default function ProjectEditor({ initial, isNew }: { initial: ProjectRecord | null; isNew: boolean }) {
+  const router = useRouter();
+  const original = initial?.slug ?? null;
+  const [slugTouched, setSlugTouched] = useState(!isNew);
+  const { doc, update, dirty, savedAt, error, pending, save } = useDoc<ProjectRecord>(initial ?? { ...defaultProject(), slug: "" });
+  const set = (patch: Partial<ProjectRecord>) => update((d) => ({ ...d, ...patch }));
+  const c = doc.palette;
+
+  return (
+    <div className="ad-split">
+      <div className="ad-editor">
+        <Section title="Basics">
+          <Text
+            label="Title"
+            value={doc.title}
+            onChange={(title) => update((d) => ({ ...d, title, slug: slugTouched ? d.slug : slugify(title) }))}
+            maxLength={120}
+          />
+          <Text
+            label="Slug"
+            value={doc.slug}
+            onChange={(slug) => {
+              setSlugTouched(true);
+              set({ slug: slugify(slug) });
+            }}
+            hint={`Page address: /work/${doc.slug || "…"}`}
+            mono
+          />
+          <Text label="Client" value={doc.client} onChange={(client) => set({ client })} />
+          <Select label="Kind" value={doc.kind} options={KINDS} onChange={(kind) => set({ kind })} />
+          <Text label="Industry" value={doc.industry} onChange={(industry) => set({ industry })} hint="The sector it serves. Drives the archive's industry filter." maxLength={60} />
+          <div className="ad-suggest ad-wide">
+            {INDUSTRIES.filter((i) => i !== doc.industry).map((i) => (
+              <button type="button" key={i} onClick={() => set({ industry: i })}>
+                {i}
+              </button>
+            ))}
+          </div>
+          <Area label="Overview" value={doc.overview} onChange={(overview) => set({ overview })} rows={3} maxLength={800} hint="What it is and who it serves. Opens the case study." />
+          <TagInput label="Technology stack" values={doc.stack} onChange={(stack) => set({ stack })} hint="Relevant technologies only. Leave empty if unknown: the section is hidden." />
+          <Text label="Tagline" value={doc.tagline} onChange={(tagline) => set({ tagline })} maxLength={240} wide hint="One sentence. Shown on the archive and under the case-study title." />
+          <TagInput label="Disciplines" values={doc.tags} onChange={(tags) => set({ tags })} suggestions={TAGS} hint="These become the archive filters." />
+          <Toggle label="Published" checked={doc.published} onChange={(published) => set({ published })} hint="Off keeps it in the CRM only: no page, no archive entry, no sitemap." />
+        </Section>
+
+        <Section title="Captures" note="Real screenshots of the product. They replace the abstract artwork on the home page, the archive and the case study.">
+          <Select label="Layout" value={doc.layout} options={LAYOUTS} onChange={(layout) => set({ layout })} hint="landscape: one wide browser frame. portrait: phones side by side. bleed: edge-to-edge screenshot. stack: browser frame with a phone overlapping. Vary neighbours for rhythm." />
+          <ShotsEditor shots={doc.shots} onChange={(shots) => set({ shots })} />
+        </Section>
+
+        <Section title="Look" note="Each project carries its own colour world. The site chrome stays DeusX.">
+          <ColorField label="Background" value={c.bg} onChange={(bg) => set({ palette: { ...c, bg } })} />
+          <ColorField label="Text" value={c.fg} onChange={(fg) => set({ palette: { ...c, fg } })} />
+          <ColorField label="Accent" value={c.accent} onChange={(accent) => set({ palette: { ...c, accent } })} />
+          <ColorField label="Accent 2" value={c.accent2} onChange={(accent2) => set({ palette: { ...c, accent2 } })} />
+          <Select label="Placeholder artwork" value={doc.art} options={ARTS} onChange={(art) => set({ art })} />
+          <Toggle label="Real captures live elsewhere" checked={doc.hasRealVisuals} onChange={(hasRealVisuals) => set({ hasRealVisuals })} hint="Hides the 'Placeholder artwork' label without captures. Captures hide it automatically." />
+        </Section>
+
+        <Section title="Links and credit">
+          <Text label="Live site" value={doc.links.live ?? ""} onChange={(live) => set({ links: { ...doc.links, live } })} placeholder="https://…" mono />
+          <Text label="Google Play" value={doc.links.play ?? ""} onChange={(play) => set({ links: { ...doc.links, play } })} placeholder="https://play.google.com/…" mono />
+          <Text label="Credit line" value={doc.credit.label} onChange={(label) => set({ credit: { ...doc.credit, label } })} wide />
+          <Toggle label="Credit confirmed with client" checked={doc.credit.confirmed} onChange={(confirmed) => set({ credit: { ...doc.credit, confirmed } })} />
+        </Section>
+
+        <Section title="Case study" note="Empty sections show 'Pending' on the site. Only write what is verified.">
+          <Area label="01 Problem" value={doc.problem} onChange={(problem) => set({ problem })} rows={4} maxLength={2000} />
+          <Area label="02 Strategy" value={doc.strategy} onChange={(strategy) => set({ strategy })} rows={4} maxLength={2000} />
+          <StringList label="03 Design" values={doc.design} onChange={(design) => set({ design })} />
+          <StringList label="04 Engineering" values={doc.engineering} onChange={(engineering) => set({ engineering })} />
+          <StringList label="05 Implementation (what shipped)" values={doc.observed} onChange={(observed) => set({ observed })} />
+          <Area label="06 Verified outcome" value={doc.outcome} onChange={(outcome) => set({ outcome })} rows={3} maxLength={2000} hint="Measured results only." />
+          <Text label="Outcome source" value={doc.outcomeSource} onChange={(outcomeSource) => set({ outcomeSource })} wide hint="Required in spirit: where the numbers come from." />
+        </Section>
+
+        <Section title="Search and sharing" note="Blank uses the project title and tagline.">
+          <Text label="Meta title" value={doc.seo.title} onChange={(title) => set({ seo: { ...doc.seo, title } })} />
+          <Area label="Meta description" value={doc.seo.description} onChange={(description) => set({ seo: { ...doc.seo, description } })} maxLength={160} />
+          <Text label="Share image" value={doc.seo.ogImage} onChange={(ogImage) => set({ seo: { ...doc.seo, ogImage } })} mono />
+        </Section>
+
+        <SaveBar
+          dirty={dirty}
+          savedAt={savedAt}
+          error={error}
+          pending={pending}
+          onSave={() =>
+            save(
+              (d) => saveProjectAction(d, original),
+              () => {
+                if (isNew || doc.slug !== original) router.replace(`/admin/projects/${doc.slug}`);
+                else router.refresh();
+              },
+            )
+          }
+          extra={
+            !isNew && (
+              <button
+                type="button"
+                className="ad-btn ad-danger"
+                onClick={async () => {
+                  if (!confirm(`Delete "${doc.title}" permanently? Hide it instead to keep the record.`)) return;
+                  await deleteProjectAction(original!);
+                  router.push("/admin/projects");
+                }}
+              >
+                Delete
+              </button>
+            )
+          }
+        />
+      </div>
+
+      <aside className="ad-preview" aria-label="Live preview">
+        <p className="mono">Live preview</p>
+        <div className="ad-stagebox" style={{ background: c.bg, color: c.fg }}>
+          <Composition p={doc} />
+        </div>
+        <div className="ad-opener" style={{ background: c.bg, color: c.fg }}>
+          <p className="mono">
+            {doc.kind} / {doc.client || "Client"}
+          </p>
+          <h3>{doc.title || "Untitled project"}</h3>
+          <p>{doc.tagline || "Tagline appears here."}</p>
+          <span className="ad-swatches" aria-hidden="true">
+            <i style={{ background: c.accent }} />
+            <i style={{ background: c.accent2 }} />
+          </span>
+        </div>
+        {!doc.published && <p className="mono ad-draft">Hidden from the site</p>}
+      </aside>
+    </div>
+  );
+}

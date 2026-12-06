@@ -2,15 +2,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { TLink } from "./PageTransition";
+import type { NavLink } from "@/lib/schema";
 
-const NAV = [
-  { href: "/#creation", label: "Capabilities" },
-  { href: "/work", label: "Work", transition: true },
-  { href: "/#method", label: "Method" },
-  { href: "/#contact", label: "Contact" },
-];
+const isExternal = (href: string) => /^(https?:)?\/\//.test(href) || href.startsWith("mailto:") || href.startsWith("tel:");
 
-export default function Header() {
+export default function Header({ nav: NAV }: { nav: NavLink[] }) {
   const [chapter, setChapter] = useState("Identity");
   const [open, setOpen] = useState(false);
 
@@ -38,12 +34,16 @@ export default function Header() {
 
       <nav aria-label="Primary" className="nav" data-open={open}>
         {NAV.map((n) =>
-          n.transition ? (
-            <TLink key={n.href} href={n.href} color="#14110f" onClick={() => setOpen(false)}>
+          isExternal(n.href) ? (
+            <a key={n.id} href={n.href} target={n.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" onClick={() => setOpen(false)}>
+              {n.label}
+            </a>
+          ) : n.transition ? (
+            <TLink key={n.id} href={n.href} color="#14110f" onClick={() => setOpen(false)}>
               {n.label}
             </TLink>
           ) : (
-            <Link key={n.href} href={n.href} onClick={() => setOpen(false)}>
+            <Link key={n.id} href={n.href} onClick={() => setOpen(false)}>
               {n.label}
             </Link>
           ),

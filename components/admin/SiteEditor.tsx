@@ -1,0 +1,124 @@
+"use client";
+import { saveSiteAction } from "@/app/(admin)/admin/actions";
+import { SOCIAL_PLATFORMS, uid, type SiteSettings } from "@/lib/schema";
+import { Area, Rows, SaveBar, Section, Select, Text, Toggle, useDoc } from "./ui";
+
+type Mode = "navigation" | "footer" | "site";
+
+/** One editor for every site-wide setting. `mode` picks which sections show; the whole document is saved together. */
+export default function SiteEditor({ initial, mode }: { initial: SiteSettings; mode: Mode }) {
+  const { doc, update, dirty, savedAt, error, pending, save } = useDoc(initial);
+  const set = <K extends keyof SiteSettings>(k: K, v: SiteSettings[K]) => update((d) => ({ ...d, [k]: v }));
+
+  return (
+    <div className="ad-editor">
+      {mode === "navigation" && (
+        <Section title="Header links" note="Shown in the top bar, in this order. Use /#id for home-page chapters (creation, work, method, contact). 'Aperture' plays the colour-circle page transition.">
+          <Rows
+            items={doc.nav}
+            onChange={(nav) => set("nav", nav)}
+            empty="No links. The header will show only the logo."
+            addLabel="Add link"
+            make={() => ({ id: uid(), label: "", href: "/", transition: false, visible: true })}
+            render={(n, p) => (
+              <div className="ad-inline">
+                <Text label="Label" value={n.label} onChange={(label) => p({ label })} maxLength={40} />
+                <Text label="Link" value={n.href} onChange={(href) => p({ href })} placeholder="/work or https://…" mono />
+                <Toggle label="Aperture" checked={n.transition} onChange={(transition) => p({ transition })} />
+                <Toggle label="Visible" checked={n.visible} onChange={(visible) => p({ visible })} />
+              </div>
+            )}
+          />
+        </Section>
+      )}
+
+      {mode === "footer" && (
+        <>
+          <Section title="Footer text">
+            <Area label="Statement" value={doc.footer.blurb} onChange={(blurb) => update((d) => ({ ...d, footer: { ...d.footer, blurb } }))} rows={2} maxLength={200} />
+            <Text label="Legal line" value={doc.footer.legal} onChange={(legal) => update((d) => ({ ...d, footer: { ...d.footer, legal } }))} hint="Prints after the © and year." />
+            <Toggle label="Show contact email in footer" checked={doc.footer.showEmail} onChange={(showEmail) => update((d) => ({ ...d, footer: { ...d.footer, showEmail } }))} hint="Email, phone and location come from Site." />
+          </Section>
+
+          <Section title="Footer columns" note="Up to four columns of links. A column with no links is hidden.">
+            <Rows
+              items={doc.footer.columns}
+              onChange={(columns) => update((d) => ({ ...d, footer: { ...d.footer, columns } }))}
+              addLabel="Add column"
+              empty="No columns."
+              make={() => ({ id: uid(), title: "New column", links: [] })}
+              render={(c, p) => (
+                <div className="ad-col">
+                  <Text label="Column title" value={c.title} onChange={(title) => p({ title })} maxLength={40} />
+                  <Rows
+                    items={c.links}
+                    onChange={(links) => p({ links })}
+                    addLabel="Add link"
+                    make={() => ({ id: uid(), label: "", href: "/" })}
+                    render={(l, lp) => (
+                      <div className="ad-inline">
+                        <Text label="Label" value={l.label} onChange={(label) => lp({ label })} />
+                        <Text label="Link" value={l.href} onChange={(href) => lp({ href })} mono />
+                      </div>
+                    )}
+                  />
+                </div>
+              )}
+            />
+          </Section>
+
+          <Section title="Social links" note="Only links with a URL are shown. None are published until you add them.">
+            <Rows
+              items={doc.social}
+              onChange={(social) => set("social", social)}
+              addLabel="Add social link"
+              empty="No social links yet."
+              make={() => ({ id: uid(), platform: "Instagram" as const, label: "Instagram", url: "", visible: true })}
+              render={(s, p) => (
+                <div className="ad-inline">
+                  <Select label="Platform" value={s.platform} options={SOCIAL_PLATFORMS} onChange={(platform) => p({ platform, label: s.label && s.label !== s.platform ? s.label : platform })} />
+                  <Text label="Shown as" value={s.label} onChange={(label) => p({ label })} />
+                  <Text label="URL" value={s.url} onChange={(url) => p({ url })} placeholder="https://…" mono />
+                  <Toggle label="Visible" checked={s.visible} onChange={(visible) => p({ visible })} />
+                </div>
+              )}
+            />
+          </Section>
+        </>
+      )}
+
+      {mode === "site" && (
+        <>
+          <Section title="Identity and contact" note="The contact email feeds the home-page contact form and the footer.">
+            <Text label="Studio name" value={doc.identity.name} onChange={(name) => update((d) => ({ ...d, identity: { ...d.identity, name } }))} />
+            <Text label="Tagline" value={doc.identity.tagline} onChange={(tagline) => update((d) => ({ ...d, identity: { ...d.identity, tagline } }))} />
+            <Text label="Contact email" type="email" value={doc.identity.contactEmail} onChange={(contactEmail) => update((d) => ({ ...d, identity: { ...d.identity, contactEmail } }))} hint="Where the contact sentence is sent." />
+            <Text label="Phone" value={doc.identity.phone} onChange={(phone) => update((d) => ({ ...d, identity: { ...d.identity, phone } }))} />
+            <Text label="Location" value={doc.identity.location} onChange={(location) => update((d) => ({ ...d, identity: { ...d.identity, location } }))} />
+          </Section>
+
+          <Section title="Search and sharing defaults" note="Applied to every page unless the page overrides it below.">
+            <Text label="Site URL" value={doc.seo.url} onChange={(url) => update((d) => ({ ...d, seo: { ...d.seo, url } }))} placeholder="https://deusx.lab" hint="Needed for the sitemap and share images." mono />
+            <Text label="Default title" value={doc.seo.defaultTitle} onChange={(defaultTitle) => update((d) => ({ ...d, seo: { ...d.seo, defaultTitle } }))} />
+            <Text label="Title template" value={doc.seo.titleTemplate} onChange={(titleTemplate) => update((d) => ({ ...d, seo: { ...d.seo, titleTemplate } }))} hint="%s becomes the page title." mono />
+            <Area label="Description" value={doc.seo.description} onChange={(description) => update((d) => ({ ...d, seo: { ...d.seo, description } }))} maxLength={160} hint="Search engines show about 160 characters." />
+            <Text label="Share image" value={doc.seo.ogImage} onChange={(ogImage) => update((d) => ({ ...d, seo: { ...d.seo, ogImage } }))} placeholder="/brand/share.png or https://…" mono hint="1200 × 630 recommended. Put files in /public." />
+            <Text label="X / Twitter handle" value={doc.seo.twitterHandle} onChange={(twitterHandle) => update((d) => ({ ...d, seo: { ...d.seo, twitterHandle } }))} placeholder="@deusxlab" />
+            <Text label="Browser theme colour" value={doc.seo.themeColor} onChange={(themeColor) => update((d) => ({ ...d, seo: { ...d.seo, themeColor } }))} mono />
+            <Toggle label="Let search engines index this site" checked={doc.seo.indexable} onChange={(indexable) => update((d) => ({ ...d, seo: { ...d.seo, indexable } }))} hint="Off adds noindex everywhere and blocks the sitemap." />
+          </Section>
+
+          {(["home", "work"] as const).map((k) => (
+            <Section key={k} title={k === "home" ? "Home page meta" : "Work archive meta"} note="Leave blank to use the defaults above.">
+              <Text label="Title" value={doc.pages[k].title} onChange={(title) => update((d) => ({ ...d, pages: { ...d.pages, [k]: { ...d.pages[k], title } } }))} />
+              <Area label="Description" value={doc.pages[k].description} onChange={(description) => update((d) => ({ ...d, pages: { ...d.pages, [k]: { ...d.pages[k], description } } }))} maxLength={160} />
+              <Text label="Share image" value={doc.pages[k].ogImage} onChange={(ogImage) => update((d) => ({ ...d, pages: { ...d.pages, [k]: { ...d.pages[k], ogImage } } }))} mono />
+            </Section>
+          ))}
+        </>
+      )}
+
+      <SaveBar dirty={dirty} savedAt={savedAt} error={error} pending={pending} onSave={() => save(saveSiteAction)} />
+    </div>
+  );
+}
