@@ -4,6 +4,7 @@ import { gsap, useGSAP, MOTION, REDUCED } from "@/lib/gsap";
 import { capabilities } from "@/lib/content";
 import type { ProjectRecord } from "@/lib/schema";
 import { TLink } from "../PageTransition";
+import { SCENES, SCENE_COPY } from "./CreationScenes";
 
 const N = capabilities.length;
 const linked = (a: number, b: number) => capabilities[a].links.includes(b) || capabilities[b].links.includes(a);
@@ -68,16 +69,22 @@ export default function Creation({ projects }: { projects: ProjectRecord[] }) {
         <div className="cr-side" aria-live="polite">
           <p className="cr-line">{cap.line}</p>
 
-          <div className="cr-matrix" role="img" aria-label={`${cap.name} connects with ${cap.links.map((l) => capabilities[l].name).join(", ")}`}>
-            {Array.from({ length: N * N }, (_, k) => {
-              const r = Math.floor(k / N);
-              const c = k % N;
-              const hit = (r === active && (linked(active, c) || c === active)) || (c === active && (linked(active, r) || r === active));
-              return <i key={k} data-hit={hit} data-core={r === active && c === active} />;
-            })}
+          <div className="cr-viz" role="group" aria-label={`${cap.name}: illustration`}>
+            {SCENES.map((Scene, k) => (
+              <div key={k} className="cr-scene" data-on={k === active} aria-hidden={k !== active}>
+                <Scene />
+              </div>
+            ))}
           </div>
 
-          <p className="mono cr-meta">Works with</p>
+          <p className="cr-explain">{SCENE_COPY[active].explain}</p>
+          <ul className="cr-caps" aria-label="Capabilities">
+            {SCENE_COPY[active].caps.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+
+          <p className="mono cr-meta cr-meta-w">Works with</p>
           <ul className="cr-with">
             {cap.links.map((l) => (
               <li key={l}>{capabilities[l].name}</li>
@@ -93,6 +100,10 @@ export default function Creation({ projects }: { projects: ProjectRecord[] }) {
                 p && (
                   <li key={s}>
                     <TLink href={`/work/${p.slug}`} color={p.palette.bg}>
+                      {p.shots[0] && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img className="cr-proof" src={p.shots[0].src} alt="" loading="lazy" width={56} height={35} />
+                      )}
                       {p.title}
                     </TLink>
                   </li>
