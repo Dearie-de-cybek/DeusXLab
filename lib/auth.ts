@@ -15,9 +15,13 @@ function safeEq(a: string, b: string) {
   return timingSafeEqual(x, y);
 }
 
-export const adminConfigured = () => Boolean(process.env.ADMIN_PASSWORD);
+/** Admin is OFF unless ADMIN_ENABLED=1. Public site must not expose a shared-password panel by default. */
+export const adminEnabled = () => process.env.ADMIN_ENABLED === "1";
+
+export const adminConfigured = () => adminEnabled() && Boolean(process.env.ADMIN_PASSWORD);
 
 export function checkPassword(input: string) {
+  if (!adminEnabled()) return false;
   const pw = process.env.ADMIN_PASSWORD;
   return Boolean(pw) && safeEq(input, pw as string);
 }
@@ -38,7 +42,7 @@ export async function endSession() {
 }
 
 export async function isAdmin() {
-  if (!secret()) return false;
+  if (!adminEnabled() || !secret()) return false;
   const raw = (await cookies()).get(COOKIE)?.value;
   if (!raw) return false;
   const [exp, sig] = raw.split(".");
