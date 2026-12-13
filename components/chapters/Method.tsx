@@ -30,11 +30,11 @@ const STAGES: St[] = [
 ];
 
 /**
- * Chapter 5 - Method.
+ * Chapter 6 - Method.
  * One object evolves through six states: scattered points -> structure -> surfaces -> layers -> connections -> loop.
  * Pinned and scrubbed on every viewport (sticky pin works with native touch scrolling).
  */
-export default function Method() {
+export default function Method({ kicker = "06 / Method" }: { kicker?: string }) {
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
 
@@ -90,7 +90,7 @@ export default function Method() {
     <section ref={root} className="mt" data-chapter="method" id="method">
       <div className="mt-inner">
         <div className="mt-copy">
-          <p className="mono">05 / Method</p>
+          <p className="mono">{kicker}</p>
           <p className="mt-n" aria-hidden="true">
             {m.n}
           </p>

@@ -36,7 +36,7 @@ export function ShotFrame({ shot, p, priority = false, sizes }: { shot: Shot; p:
 }
 
 /** Phone frame holding abstract artwork, used only when a project has no captures yet. Labelled so nobody mistakes it for the product. */
-function PhoneArt({ p }: { p: ProjectRecord }) {
+export function PhoneArt({ p }: { p: ProjectRecord }) {
   return (
     <figure className="dv dv-phone dv-art">
       <div className="dv-screen" style={{ background: p.palette.bg }}>

@@ -23,7 +23,12 @@ export type SocialLink = { id: string; platform: (typeof SOCIAL_PLATFORMS)[numbe
 
 export type PageMeta = { title: string; description: string; ogImage: string };
 
+export type Product = { id: string; name: string; line: string; description: string; url: string; visible: boolean };
+export type Role = { id: string; title: string; type: string; location: string; description: string; visible: boolean };
+
 export type SiteSettings = {
+  products: Product[];
+  careers: { email: string; roles: Role[] };
   identity: { name: string; tagline: string; contactEmail: string; phone: string; location: string };
   seo: {
     url: string;
@@ -54,6 +59,8 @@ export type ProjectRecord = Project & {
 const empty: PageMeta = { title: "", description: "", ogImage: "" };
 
 export const defaultSite: SiteSettings = {
+  products: [],
+  careers: { email: "", roles: [] },
   identity: { name: "DeusX Lab", tagline: "Ideas become systems. Systems move businesses forward.", contactEmail: "", phone: "", location: "" },
   seo: {
     url: "",
@@ -67,10 +74,12 @@ export const defaultSite: SiteSettings = {
   },
   pages: { home: { ...empty }, work: { ...empty } },
   nav: [
-    { id: "n1", label: "Capabilities", href: "/#creation", transition: false, visible: true },
+    { id: "n1", label: "Capabilities", href: "/capabilities", transition: true, visible: true },
     { id: "n2", label: "Work", href: "/work", transition: true, visible: true },
-    { id: "n3", label: "Method", href: "/#method", transition: false, visible: true },
-    { id: "n4", label: "Contact", href: "/#contact", transition: false, visible: true },
+    { id: "n5", label: "Products", href: "/products", transition: true, visible: true },
+    { id: "n3", label: "Method", href: "/method", transition: true, visible: true },
+    { id: "n6", label: "Careers", href: "/careers", transition: true, visible: true },
+    { id: "n4", label: "Contact", href: "/contact", transition: true, visible: true },
   ],
   footer: {
     blurb: "Ideas become systems. Systems move businesses forward.",
@@ -79,10 +88,26 @@ export const defaultSite: SiteSettings = {
         id: "c1",
         title: "Studio",
         links: [
-          { id: "f1", label: "Capabilities", href: "/#creation" },
+          { id: "f1", label: "Capabilities", href: "/capabilities" },
           { id: "f2", label: "Work", href: "/work" },
-          { id: "f3", label: "Method", href: "/#method" },
-          { id: "f4", label: "Contact", href: "/#contact" },
+          { id: "f5", label: "Products", href: "/products" },
+          { id: "f3", label: "Method", href: "/method" },
+          { id: "f6", label: "Careers", href: "/careers" },
+          { id: "f4", label: "Contact", href: "/contact" },
+        ],
+      },
+      {
+        id: "c2",
+        title: "Capabilities",
+        links: [
+          { id: "k1", label: "Enterprise systems", href: "/capabilities#transformation" },
+          { id: "k2", label: "Applied AI & automation", href: "/capabilities#ai" },
+          { id: "k3", label: "Creative & ad production", href: "/capabilities#creative" },
+          { id: "k4", label: "Robotics & edge", href: "/capabilities#robotics" },
+          { id: "k5", label: "Cloud & infrastructure", href: "/capabilities#infrastructure" },
+          { id: "k6", label: "Compute optimization", href: "/capabilities#compute" },
+          { id: "k7", label: "FinTech architecture", href: "/capabilities#fintech" },
+          { id: "k8", label: "Advisory & audits", href: "/capabilities#advisory" },
         ],
       },
     ],

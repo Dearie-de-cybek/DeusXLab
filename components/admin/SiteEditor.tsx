@@ -3,7 +3,7 @@ import { saveSiteAction } from "@/app/(admin)/admin/actions";
 import { SOCIAL_PLATFORMS, uid, type SiteSettings } from "@/lib/schema";
 import { Area, Rows, SaveBar, Section, Select, Text, Toggle, useDoc } from "./ui";
 
-type Mode = "navigation" | "footer" | "site";
+type Mode = "navigation" | "footer" | "site" | "products" | "careers";
 
 /** One editor for every site-wide setting. `mode` picks which sections show; the whole document is saved together. */
 export default function SiteEditor({ initial, mode }: { initial: SiteSettings; mode: Mode }) {
@@ -13,7 +13,7 @@ export default function SiteEditor({ initial, mode }: { initial: SiteSettings; m
   return (
     <div className="ad-editor">
       {mode === "navigation" && (
-        <Section title="Header links" note="Shown in the top bar, in this order. Use /#id for home-page chapters (creation, work, method, contact). 'Aperture' plays the colour-circle page transition.">
+        <Section title="Header links" note="Shown in the top bar, in this order. Pages: /capabilities, /work, /products, /method, /careers, /contact. 'Aperture' plays the colour-circle page transition.">
           <Rows
             items={doc.nav}
             onChange={(nav) => set("nav", nav)}
@@ -115,6 +115,53 @@ export default function SiteEditor({ initial, mode }: { initial: SiteSettings; m
               <Text label="Share image" value={doc.pages[k].ogImage} onChange={(ogImage) => update((d) => ({ ...d, pages: { ...d.pages, [k]: { ...d.pages[k], ogImage } } }))} mono />
             </Section>
           ))}
+        </>
+      )}
+
+      {mode === "products" && (
+        <Section title="Core products" note="Shown on the home page and /products. A product needs a name to be saved.">
+          <Rows
+            items={doc.products}
+            onChange={(products) => set("products", products)}
+            addLabel="Add product"
+            empty="No products yet. The site shows a pending notice until you add one."
+            make={() => ({ id: uid(), name: "", line: "", description: "", url: "", visible: true })}
+            render={(x, p) => (
+              <div className="ad-col">
+                <Text label="Name" value={x.name} onChange={(name) => p({ name })} maxLength={60} />
+                <Text label="One line" value={x.line} onChange={(line) => p({ line })} maxLength={160} />
+                <Area label="Description" value={x.description} onChange={(description) => p({ description })} maxLength={600} />
+                <Text label="Link" value={x.url} onChange={(url) => p({ url })} placeholder="https://…" mono />
+                <Toggle label="Visible" checked={x.visible} onChange={(visible) => p({ visible })} />
+              </div>
+            )}
+          />
+        </Section>
+      )}
+
+      {mode === "careers" && (
+        <>
+          <Section title="Applications" note="Where application emails go. Blank uses the contact email from Site.">
+            <Text label="Careers email" type="email" value={doc.careers.email} onChange={(email) => update((d) => ({ ...d, careers: { ...d.careers, email } }))} />
+          </Section>
+          <Section title="Open roles" note="Shown on /careers. A role needs a title to be saved.">
+            <Rows
+              items={doc.careers.roles}
+              onChange={(roles) => update((d) => ({ ...d, careers: { ...d.careers, roles } }))}
+              addLabel="Add role"
+              empty="No open roles."
+              make={() => ({ id: uid(), title: "", type: "", location: "", description: "", visible: true })}
+              render={(x, p) => (
+                <div className="ad-col">
+                  <Text label="Title" value={x.title} onChange={(title) => p({ title })} maxLength={80} />
+                  <Text label="Type" value={x.type} onChange={(type) => p({ type })} placeholder="Full-time, contract…" maxLength={40} />
+                  <Text label="Location" value={x.location} onChange={(location) => p({ location })} placeholder="City or Remote" maxLength={80} />
+                  <Area label="Description" value={x.description} onChange={(description) => p({ description })} maxLength={1200} rows={5} />
+                  <Toggle label="Visible" checked={x.visible} onChange={(visible) => p({ visible })} />
+                </div>
+              )}
+            />
+          </Section>
         </>
       )}
 

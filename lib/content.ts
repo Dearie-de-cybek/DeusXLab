@@ -273,68 +273,87 @@ export const getProject = (slug: string) => projects.find((p) => p.slug === slug
 export type Capability = {
   id: string;
   name: string;
+  /** Label for tight places: the home rail and the footer. */
+  short: string;
+  covers: string[];
   line: string;
-  /** indexes into capabilities[] that this discipline depends on or feeds */
-  links: number[];
-  seenIn: string[];
+  /** Its stop on the logo's spectrum, and the text colour that reads on it. */
+  color: string;
+  ink: string;
 };
 
 export const capabilities: Capability[] = [
   {
-    id: "partnership",
-    name: "End-to-end technology partnerships",
-    line: "One team from first conversation to live system, accountable for the whole chain.",
-    links: [1, 2, 3, 4, 5, 6, 7],
-    seenIn: ["yuwa-hair-world", "hebron-hotels"],
+    id: "transformation",
+    name: "Digital Transformation & Enterprise Systems",
+    short: "Enterprise systems",
+    covers: ["Digital transformation", "Business systems", "Custom software", "Systems integration"],
+    line: "Re-architecting legacy operations, unifying disconnected tools, and building bespoke operational software around how a business actually runs.",
+    color: "#022bc5",
+    ink: "#f4f0e6",
+  },
+  {
+    id: "ai",
+    name: "Applied AI, Agents & Intelligent Automation",
+    short: "Applied AI & automation",
+    covers: ["AI/ML engineering", "Business automation", "Workflow agents", "RAG/data pipelines"],
+    line: "Turning repetitive operations, internal knowledge bases, and decision loops into reliable automated workflows and custom AI systems.",
+    color: "#44dedc",
+    ink: "#14110f",
+  },
+  {
+    id: "creative",
+    name: "AI-Powered Creative & Ad Production",
+    short: "Creative & ad production",
+    covers: ["AI advertisements", "Motion/visual assets", "Campaign generation"],
+    line: "High-velocity ad creative, visual campaigns, and automated content pipelines engineered for rapid testing and brand consistency.",
+    color: "#eeeac5",
+    ink: "#14110f",
+  },
+  {
+    id: "robotics",
+    name: "Robotics, Edge & Embedded Systems",
+    short: "Robotics & edge",
+    covers: ["Robotics", "Hardware-software integration", "On-device/edge intelligence"],
+    line: "Smart hardware prototypes, sensor-driven automation, and low-latency edge deployments running outside the cloud.",
+    color: "#fbe254",
+    ink: "#14110f",
+  },
+  {
+    id: "infrastructure",
+    name: "Cloud, Server & Infrastructure Operations",
+    short: "Cloud & infrastructure",
+    covers: ["Server management & optimization", "Cloud modernization", "Linux/VPS environments", "Cost/throughput tuning"],
+    line: "Hardening, tuning, and running resilient cloud and bare-metal/VPS environments for high uptime, speed, and predictable spend.",
+    color: "#f9b11f",
+    ink: "#14110f",
+  },
+  {
+    id: "compute",
+    name: "High-Performance & Low-Level Compute Optimization",
+    short: "Compute optimization",
+    covers: ["Kernel/HPC optimization", "Custom GPU/CPU dispatch", "Quantization/runtime acceleration"],
+    line: "Squeezing maximum throughput and lower latency out of compute hardware when standard off-the-shelf setups hit a wall.",
+    color: "#f22a1b",
+    ink: "#14110f",
   },
   {
     id: "fintech",
-    name: "FinTech development",
-    line: "Payments, ledgers and money movement built to be verified, not assumed.",
-    links: [2, 4, 5, 7],
-    seenIn: ["tbc-online", "yuwa-hair-world"],
+    name: "FinTech & Transaction Architecture",
+    short: "FinTech architecture",
+    covers: ["FinTech development", "Payment/ledger flows", "High-integrity financial systems"],
+    line: "Building dependable financial products, automated settlement/routing logic, and fault-tolerant transaction pipelines.",
+    color: "#e62091",
+    ink: "#14110f",
   },
   {
-    id: "backend",
-    name: "Backend engineering",
-    line: "The services, data and APIs that every interface quietly depends on.",
-    links: [1, 3, 4, 7],
-    seenIn: ["tbc-online", "airfree-geospatial", "yuwa-hair-world"],
-  },
-  {
-    id: "business",
-    name: "Business systems",
-    line: "Internal tools and workflows that replace spreadsheets and hand-offs.",
-    links: [2, 4, 6],
-    seenIn: ["airfree-geospatial", "yuwa-hair-world"],
-  },
-  {
-    id: "integration",
-    name: "Systems integration",
-    line: "Making the software you already run talk to each other, and to what comes next.",
-    links: [1, 2, 3, 7],
-    seenIn: [],
-  },
-  {
-    id: "security",
-    name: "Technology audits & cybersecurity",
-    line: "An honest read of what you run, where it is exposed, and what to fix first.",
-    links: [1, 2, 6, 7],
-    seenIn: [],
-  },
-  {
-    id: "cto",
-    name: "Fractional CTO",
-    line: "Senior technical leadership without a full-time hire.",
-    links: [0, 3, 5, 7],
-    seenIn: [],
-  },
-  {
-    id: "cloud",
-    name: "Cloud modernization",
-    line: "Moving ageing infrastructure to something you can scale, observe and afford.",
-    links: [1, 2, 4, 5, 6],
-    seenIn: [],
+    id: "advisory",
+    name: "Technical Advisory, Security & Architecture Audits",
+    short: "Advisory & audits",
+    covers: ["Fractional CTO", "Technology audits", "Cybersecurity"],
+    line: "Executive-level architecture direction, code/infrastructure risk reviews, security hardening, and roadmap alignment without hiring full-time leadership yet.",
+    color: "#e955c3",
+    ink: "#14110f",
   },
 ];
 

@@ -6,18 +6,33 @@ import { createContext, useCallback, useContext, useEffect, useRef } from "react
 import type { ComponentProps, MouseEvent } from "react";
 import { STAR_PATH } from "./Star";
 
-type Go = (href: string, opts: { x: number; y: number; color: string }) => void;
+type Go = (href: string, opts: { x: number; y: number; color?: string }) => void;
+
+const FIELD = 'url("/brand/field-poster.webp") center / cover';
+/** The veil is painted in the destination's own background, as project links do with their palette. */
+const surfaceOf = (path: string) => {
+  if (path === "/" || path === "/method") return { veil: FIELD, star: "var(--paper)" };
+  if (path === "/products") return { veil: "var(--ink)", star: "var(--paper)" };
+  return { veil: "var(--paper)", star: "var(--ink)" };
+};
+const isLight = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16);
+  return (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255 > 0.62;
+};
+const EASE = [0.7, 0, 0.2, 1] as const;
 const Ctx = createContext<Go | null>(null);
 
 /**
  * Aperture transition: a circle of the destination's colour opens from the click point,
  * the route changes underneath it, then the circle closes onto the new page.
+ * The star spins in as the circle opens and spins away as it closes.
  * clip-path only, so it stays on the compositor.
  */
 export function TransitionProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const veil = useRef<HTMLDivElement>(null);
+  const star = useRef<SVGSVGElement>(null);
   const pending = useRef<{ x: number; y: number } | null>(null);
   const busy = useRef(false);
 
@@ -25,17 +40,22 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
     async (href, { x, y, color }) => {
       const el = veil.current;
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!el || reduced || busy.current) {
+      const url = new URL(href, location.href);
+      // Same page: the veil would never close. Hash link: the scroll-to-top after it would lose the anchor.
+      if (!el || reduced || busy.current || url.pathname === location.pathname || url.hash) {
         router.push(href);
         return;
       }
       busy.current = true;
       pending.current = { x, y };
-      el.style.setProperty("--veil", color);
+      const s = color ? { veil: color, star: isLight(color) ? "var(--ink)" : "var(--paper)" } : surfaceOf(url.pathname);
+      el.style.setProperty("--veil", s.veil);
+      el.style.setProperty("--veil-ink", s.star);
       el.style.visibility = "visible";
       el.style.clipPath = `circle(0px at ${x}px ${y}px)`;
       const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 40;
-      await animate(el, { clipPath: `circle(${r}px at ${x}px ${y}px)` }, { duration: 0.7, ease: [0.7, 0, 0.2, 1] });
+      if (star.current) animate(star.current, { rotate: [-180, 0], scale: [0, 1] }, { duration: 0.6, delay: 0.2, ease: "backOut" });
+      await animate(el, { clipPath: `circle(${r}px at ${x}px ${y}px)` }, { duration: 0.8, ease: EASE });
       router.push(href);
     },
     [router],
@@ -50,7 +70,8 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
     const r = Math.hypot(Math.max(p.x, innerWidth - p.x), Math.max(p.y, innerHeight - p.y)) + 40;
     const to = `circle(0px at ${innerWidth / 2}px ${innerHeight / 2}px)`;
     el.style.clipPath = `circle(${r}px at ${innerWidth / 2}px ${innerHeight / 2}px)`;
-    animate(el, { clipPath: to }, { duration: 0.8, delay: 0.12, ease: [0.7, 0, 0.2, 1] }).then(() => {
+    if (star.current) animate(star.current, { rotate: 180, scale: 0 }, { duration: 0.7, delay: 0.12, ease: EASE });
+    animate(el, { clipPath: to }, { duration: 0.8, delay: 0.12, ease: EASE }).then(() => {
       el.style.visibility = "hidden";
       busy.current = false;
     });
@@ -60,7 +81,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
     <Ctx.Provider value={go}>
       {children}
       <div ref={veil} className="veil" aria-hidden="true">
-        <svg viewBox="0 0 100 100" className="veil-star">
+        <svg ref={star} viewBox="0 0 100 100" className="veil-star">
           <path d={STAR_PATH} fill="currentColor" />
         </svg>
       </div>
@@ -68,7 +89,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
   );
 }
 
-export function TLink({ href, color = "#14110f", onClick, children, ...rest }: ComponentProps<typeof Link> & { href: string; color?: string }) {
+export function TLink({ href, color, onClick, children, ...rest }: ComponentProps<typeof Link> & { href: string; color?: string }) {
   const go = useContext(Ctx);
   return (
     <Link

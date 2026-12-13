@@ -42,6 +42,11 @@ export async function saveSiteAction(input: SiteSettings): Promise<Result> {
   await requireAdmin();
   const s = input;
   const clean: SiteSettings = {
+    products: s.products.slice(0, 12).map((x) => ({ id: x.id, name: str(x.name, 60), line: str(x.line, 160), description: str(x.description, 600), url: cleanHref(x.url), visible: Boolean(x.visible) })).filter((x) => x.name),
+    careers: {
+      email: str(s.careers.email, 120),
+      roles: s.careers.roles.slice(0, 20).map((x) => ({ id: x.id, title: str(x.title, 80), type: str(x.type, 40), location: str(x.location, 80), description: str(x.description, 1200), visible: Boolean(x.visible) })).filter((x) => x.title),
+    },
     identity: {
       name: str(s.identity.name, 80) || "DeusX Lab",
       tagline: str(s.identity.tagline, 200),

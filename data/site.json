@@ -32,8 +32,8 @@
     {
       "id": "n1",
       "label": "Capabilities",
-      "href": "/#creation",
-      "transition": false,
+      "href": "/capabilities",
+      "transition": true,
       "visible": true
     },
     {
@@ -44,17 +44,31 @@
       "visible": true
     },
     {
+      "id": "n5",
+      "label": "Products",
+      "href": "/products",
+      "transition": true,
+      "visible": true
+    },
+    {
       "id": "n3",
       "label": "Method",
-      "href": "/#method",
-      "transition": false,
+      "href": "/method",
+      "transition": true,
+      "visible": true
+    },
+    {
+      "id": "n6",
+      "label": "Careers",
+      "href": "/careers",
+      "transition": true,
       "visible": true
     },
     {
       "id": "n4",
       "label": "Contact",
-      "href": "/#contact",
-      "transition": false,
+      "href": "/contact",
+      "transition": true,
       "visible": true
     }
   ],
@@ -70,7 +84,7 @@
           {
             "id": "f1",
             "label": "Capabilities",
-            "href": "/#creation"
+            "href": "/capabilities"
           },
           {
             "id": "f2",
@@ -78,18 +92,79 @@
             "href": "/work"
           },
           {
+            "id": "f5",
+            "label": "Products",
+            "href": "/products"
+          },
+          {
             "id": "f3",
             "label": "Method",
-            "href": "/#method"
+            "href": "/method"
+          },
+          {
+            "id": "f6",
+            "label": "Careers",
+            "href": "/careers"
           },
           {
             "id": "f4",
             "label": "Contact",
-            "href": "/#contact"
+            "href": "/contact"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "title": "Capabilities",
+        "links": [
+          {
+            "id": "k1",
+            "label": "Enterprise systems",
+            "href": "/capabilities#transformation"
+          },
+          {
+            "id": "k2",
+            "label": "Applied AI & automation",
+            "href": "/capabilities#ai"
+          },
+          {
+            "id": "k3",
+            "label": "Creative & ad production",
+            "href": "/capabilities#creative"
+          },
+          {
+            "id": "k4",
+            "label": "Robotics & edge",
+            "href": "/capabilities#robotics"
+          },
+          {
+            "id": "k5",
+            "label": "Cloud & infrastructure",
+            "href": "/capabilities#infrastructure"
+          },
+          {
+            "id": "k6",
+            "label": "Compute optimization",
+            "href": "/capabilities#compute"
+          },
+          {
+            "id": "k7",
+            "label": "FinTech architecture",
+            "href": "/capabilities#fintech"
+          },
+          {
+            "id": "k8",
+            "label": "Advisory & audits",
+            "href": "/capabilities#advisory"
           }
         ]
       }
     ]
   },
-  "social": []
+  "social": [],
+  "products": [],
+  "careers": {
+    "email": "",
+    "roles": []
+  }
 }

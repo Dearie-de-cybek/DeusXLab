@@ -1,119 +1,118 @@
 "use client";
-import { useRef, useState } from "react";
-import { gsap, useGSAP, MOTION, REDUCED } from "@/lib/gsap";
+import { useEffect, useRef, useState } from "react";
+import { gsap, ScrollTrigger, useGSAP, MOTION, REDUCED } from "@/lib/gsap";
 import { capabilities } from "@/lib/content";
-import type { ProjectRecord } from "@/lib/schema";
-import { TLink } from "../PageTransition";
-import { SCENES, SCENE_COPY } from "./CreationScenes";
+import DotFigure from "../DotFigure";
 
 const N = capabilities.length;
-const linked = (a: number, b: number) => capabilities[a].links.includes(b) || capabilities[b].links.includes(a);
+const pad = (n: number) => String(n).padStart(2, "0");
+/** Header text is light only on the deep cobalt; every other stop takes ink. */
+const toneOf = (i: number) => (i === 0 ? "dark" : "light");
 
 /**
  * Chapter 3 - Creation.
- * Eight disciplines as one system. Pinned: scroll walks through them; the matrix shows what each one
- * depends on or feeds. It is the real relationship data, not decoration.
+ * One spectrum, eight disciplines. Pinned: each capability floods the screen with its own stop of the logo's
+ * colours, opening from its segment of the rail, and one body of dots re-forms into its figure.
  */
-export default function Creation({ projects }: { projects: ProjectRecord[] }) {
+export default function Creation() {
   const root = useRef<HTMLElement>(null);
+  const pin = useRef<ScrollTrigger | null>(null);
   const [active, setActive] = useState(0);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add({ reduce: REDUCED, motion: MOTION }, (ctx) => {
-        if (ctx.conditions?.reduce) return;
-        const veil = root.current!.querySelector(".cr-veil");
-        let last = -1;
-        gsap.timeline({
-          scrollTrigger: {
-            trigger: root.current,
-            start: "top top",
-            end: () => `+=${innerHeight * (N * 0.85 + 0.8)}`,
-            pin: true,
-            scrub: true,
-            anticipatePin: 1,
-            onUpdate: (self) => {
-              const i = Math.min(N - 1, Math.floor(self.progress * (N + 0.4)));
-              if (i !== last) {
-                last = i;
-                setActive(i);
-              }
-            },
+        if (ctx.conditions?.reduce) {
+          // Unpinned the bands stack, so the header takes its tone from whichever band is under it.
+          gsap.utils.toArray<HTMLElement>(".cr-slide").forEach((el, i) =>
+            ScrollTrigger.create({
+              trigger: el,
+              start: "top 40px",
+              end: "bottom 40px",
+              onToggle: (self) => {
+                if (self.isActive) document.documentElement.dataset.theme = toneOf(i);
+              },
+            }),
+          );
+          return;
+        }
+        pin.current = ScrollTrigger.create({
+          trigger: root.current,
+          start: "top top",
+          end: () => `+=${innerHeight * 0.7 * N}`,
+          pin: true,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            const at = self.progress * N;
+            const i = Math.min(N - 1, Math.floor(at));
+            root.current?.style.setProperty("--p", String(Math.min(1, at - i)));
+            setActive(i);
           },
-        }).fromTo(veil, { opacity: 0 }, { opacity: 1, ease: "power1.in", duration: 0.12 }, 0.88);
+        });
+        return () => (pin.current = null);
       });
       return () => mm.revert();
     },
     { scope: root },
   );
 
-  const cap = capabilities[active];
+  useEffect(() => {
+    if (pin.current?.isActive) document.documentElement.dataset.theme = toneOf(active);
+  }, [active]);
+
+  const go = (i: number) => {
+    const t = pin.current;
+    if (!t) return;
+    window.scrollTo({ top: t.start + ((i + 0.35) / N) * (t.end - t.start), behavior: "smooth" });
+  };
 
   return (
-    <section ref={root} className="cr" data-chapter="creation" id="creation">
-      <div className="cr-inner">
-        <p className="mono cr-kicker">03 / Creation</p>
+    <section ref={root} className="cr" data-chapter="creation" data-tone={toneOf(active)} id="creation" aria-labelledby="cr-h">
+      <h2 id="cr-h" className="sr-only">
+        What we build
+      </h2>
 
-        <ol className="cr-list">
-          {capabilities.map((c, i) => (
-            <li key={c.id} data-on={i === active} data-near={linked(active, i)}>
-              <button type="button" onClick={() => setActive(i)} aria-pressed={i === active}>
-                <span className="mono cr-n">{String(i + 1).padStart(2, "0")}</span>
-                <span className="cr-name">{c.name}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-
-        <div className="cr-side" aria-live="polite">
-          <p className="cr-line">{cap.line}</p>
-
-          <div className="cr-viz" role="group" aria-label={`${cap.name}: illustration`}>
-            {SCENES.map((Scene, k) => (
-              <div key={k} className="cr-scene" data-on={k === active} aria-hidden={k !== active}>
-                <Scene />
-              </div>
-            ))}
+      {capabilities.map((c, i) => (
+        <article key={c.id} className="cr-slide" data-on={i <= active} data-cur={i === active} style={{ "--c": c.color, "--t": c.ink, "--ox": `${((i + 0.5) / N) * 100}%` } as React.CSSProperties}>
+          <p className="mono cr-kicker">
+            <span>03 / Creation</span>
+            <span aria-hidden="true">
+              {pad(i + 1)} / {pad(N)}
+            </span>
+          </p>
+          <div className="cr-copy">
+            <h3 className="cr-title">
+              <span className="mask">
+                <span>{c.name}</span>
+              </span>
+            </h3>
+            <p className="cr-line">{c.line}</p>
+            <ul className="cr-covers" aria-label="Covers">
+              {c.covers.map((x, k) => (
+                <li key={x} style={{ "--k": k } as React.CSSProperties}>
+                  {x}
+                </li>
+              ))}
+            </ul>
           </div>
+        </article>
+      ))}
 
-          <p className="cr-explain">{SCENE_COPY[active].explain}</p>
-          <ul className="cr-caps" aria-label="Capabilities">
-            {SCENE_COPY[active].caps.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-
-          <p className="mono cr-meta cr-meta-w">Works with</p>
-          <ul className="cr-with">
-            {cap.links.map((l) => (
-              <li key={l}>{capabilities[l].name}</li>
-            ))}
-          </ul>
-
-          <p className="mono cr-meta">Seen in</p>
-          <ul className="cr-seen">
-            {cap.seenIn.length === 0 && <li className="cr-none">Case study to come</li>}
-            {cap.seenIn.map((s) => {
-              const p = projects.find((x) => x.slug === s);
-              return (
-                p && (
-                  <li key={s}>
-                    <TLink href={`/work/${p.slug}`} color={p.palette.bg}>
-                      {p.shots[0] && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img className="cr-proof" src={p.shots[0].src} alt="" loading="lazy" width={56} height={35} />
-                      )}
-                      {p.title}
-                    </TLink>
-                  </li>
-                )
-              );
-            })}
-          </ul>
-        </div>
+      <div className="cr-fig">
+        <DotFigure shape={active} color={capabilities[active].ink} />
       </div>
-      <div className="cr-veil" aria-hidden="true" />
+
+      <ol className="cr-rail" aria-label="Capabilities">
+        {capabilities.map((c, i) => (
+          <li key={c.id} data-cur={i === active} style={{ "--c": c.color, "--t": c.ink } as React.CSSProperties}>
+            <button type="button" onClick={() => go(i)} aria-current={i === active ? "step" : undefined} aria-label={c.name}>
+              <span className="mono">{pad(i + 1)}</span>
+              <span className="cr-short">{c.short}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
