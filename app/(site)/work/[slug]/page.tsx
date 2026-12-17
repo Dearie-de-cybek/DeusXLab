@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProjectBySlug, getProjects } from "@/lib/store";
+import { getProjectBySlug, getProjects, getSite } from "@/lib/store";
+import { ldJson, siteOrigin } from "@/lib/seo";
 import Composition from "@/components/work/Device";
 import Gallery from "@/components/work/Gallery";
 import Reveal from "@/components/work/Reveal";
@@ -16,8 +17,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!p) return {};
   const title = p.seo.title || p.title;
   const description = p.seo.description || p.tagline;
-  const image = p.seo.ogImage || p.shots[0]?.src;
-  return { title, description, ...(image ? { openGraph: { title, description, images: [image] } } : {}) };
+  const { identity, seo } = await getSite();
+  const image = p.seo.ogImage || p.shots[0]?.src || (siteOrigin(seo.url) ? "/brand/og.jpg" : "");
+  return {
+    title,
+    description,
+    // A page-level openGraph replaces the layout's whole block, so the shared fields are repeated here.
+    openGraph: { siteName: identity.name, type: "website", locale: "en", title, description, ...(image ? { images: [image] } : {}) },
+    twitter: { card: image ? "summary_large_image" : "summary", title, description, ...(image ? { images: [image] } : {}) },
+  };
 }
 
 const isLight = (hex: string) => {
@@ -44,8 +52,34 @@ function Section({ n, title, children, className = "" }: { n: string; title: str
 
 export default async function CaseStudy({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [p, projects] = await Promise.all([getProjectBySlug(slug), getProjects()]);
+  const [p, projects, site] = await Promise.all([getProjectBySlug(slug), getProjects(), getSite()]);
   if (!p) notFound();
+  const origin = siteOrigin(site.seo.url);
+  const shot = p.seo.ogImage || p.shots[0]?.src;
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        name: p.title,
+        headline: p.tagline,
+        description: p.seo.description || p.overview || p.tagline,
+        url: origin ? `${origin}/work/${p.slug}` : undefined,
+        image: shot ? (/^https?:\/\//.test(shot) ? shot : origin ? `${origin}${shot}` : undefined) : undefined,
+        keywords: p.tags.length ? p.tags.join(", ") : undefined,
+        sameAs: [p.links.live, p.links.play].filter(Boolean),
+        creator: { "@type": "Organization", name: site.identity.name, url: origin },
+      },
+      origin && {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+          { "@type": "ListItem", position: 2, name: "Work", item: `${origin}/work` },
+          { "@type": "ListItem", position: 3, name: p.title, item: `${origin}/work/${p.slug}` },
+        ],
+      },
+    ].filter(Boolean),
+  };
   const i = projects.findIndex((x) => x.slug === p.slug);
   const next = projects[(i + 1) % projects.length];
   const c = p.palette;
@@ -56,6 +90,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
   return (
     <article className="cs" style={{ "--bg": c.bg, "--fg": c.fg, "--ac": c.accent, "--ac2": c.accent2 } as React.CSSProperties}>
       <SetTheme theme={isLight(c.bg) ? "light" : "dark"} label={p.industry || p.kind} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
 
       <header className="cs-hero">
         <div className="cs-hero-copy">
