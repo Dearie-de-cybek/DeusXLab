@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getSite } from "@/lib/store";
 import SetTheme from "@/components/SetTheme";
-import ContactForm from "@/components/ContactForm";
+import ContactStudio from "@/components/contact/ContactStudio";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -14,33 +14,37 @@ export default async function ContactPage() {
   return (
     <div className="pg ct">
       <SetTheme theme="light" label="Contact" />
-      <header className="pg-head">
-        <p className="mono">Contact</p>
-        <h1 className="pg-title">
-          <span className="mask">
-            <span>
-              Let&rsquo;s build <em>the system.</em>
+      <ContactStudio
+        email={email}
+        intro={
+        <header className="pg-head">
+          <p className="mono">Contact</p>
+          <h1 className="pg-title">
+            <span className="mask">
+              <span>
+                Let&rsquo;s build <em>the system.</em>
+              </span>
             </span>
-          </span>
-        </h1>
-        <p className="pg-lead">Pick what you need, add your details and send it as one sentence.</p>
-        {(email || identity.phone || identity.location) && (
-          <ul className="ct-details">
-            {email && (
-              <li>
-                <a href={`mailto:${email}`}>{email}</a>
-              </li>
-            )}
-            {identity.phone && (
-              <li>
-                <a href={`tel:${identity.phone.replace(/\s+/g, "")}`}>{identity.phone}</a>
-              </li>
-            )}
-            {identity.location && <li>{identity.location}</li>}
-          </ul>
-        )}
-      </header>
-      <ContactForm email={email} />
+          </h1>
+          <p className="pg-lead">A few quick questions, one at a time. Tell us what you need and where to reach you.</p>
+          {(email || identity.phone || identity.location) && (
+            <ul className="ct-details">
+              {email && (
+                <li>
+                  <a href={`mailto:${email}`}>{email}</a>
+                </li>
+              )}
+              {identity.phone && (
+                <li>
+                  <a href={`tel:${identity.phone.replace(/\s+/g, "")}`}>{identity.phone}</a>
+                </li>
+              )}
+              {identity.location && <li>{identity.location}</li>}
+            </ul>
+          )}
+        </header>
+        }
+      />
     </div>
   );
 }

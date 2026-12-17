@@ -32,9 +32,7 @@ export default function SelectedWork({ projects, archive = false }: { projects: 
         </Reveal>
         <Reveal className="sw-intro-side" delay={160}>
           <p>A selection of digital products, platforms and systems we&rsquo;ve designed and engineered across different industries.</p>
-          <p className="mono sw-count">
-            {WORDS[n] ?? n} {n === 1 ? "project" : "projects"} · {industries} {industries === 1 ? "industry" : "industries"}
-          </p>
+         
         </Reveal>
       </header>
 

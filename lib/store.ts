@@ -5,7 +5,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { projects as seedProjects } from "./content";
-import { defaultProject, defaultSite, type ProjectRecord, type SiteSettings } from "./schema";
+import { defaultProject, defaultSite, type Enquiry, type ProjectRecord, type SiteSettings } from "./schema";
 
 const DIR = path.join(process.cwd(), "data");
 
@@ -67,4 +67,13 @@ export async function getProjectBySlug(slug: string): Promise<ProjectRecord | un
 }
 export async function saveProjects(list: ProjectRecord[]) {
   await writeJson("projects.json", list);
+}
+
+/** Newest first. */
+export async function getEnquiries(): Promise<Enquiry[]> {
+  const list = (await readJson<Enquiry[]>("enquiries.json")) ?? [];
+  return list.sort((a, b) => b.at.localeCompare(a.at));
+}
+export async function saveEnquiries(list: Enquiry[]) {
+  await writeJson("enquiries.json", list);
 }

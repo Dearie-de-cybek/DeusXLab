@@ -2,6 +2,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 const COOKIE = "dx_admin";
 const TTL_MS = 1000 * 60 * 60 * 12;
@@ -52,5 +53,7 @@ export async function isAdmin() {
 
 /** Call at the top of every admin page and every server action. */
 export async function requireAdmin() {
+  // Always per request: when ADMIN_ENABLED is unset at build time no cookie is read, and the page would be baked in as a redirect.
+  await connection();
   if (!(await isAdmin())) redirect("/admin/login");
 }

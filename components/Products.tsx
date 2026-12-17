@@ -18,7 +18,7 @@ export default function Products({ products, page = false }: { products: Product
       </header>
 
       {list.length === 0 ? (
-        <p className="cs-pending mono">Pending: product names and descriptions. Not published until they are real.</p>
+        <p className="cs-pending mono">Pending: product names and descriptions.</p>
       ) : (
         <ol className="pr-list">
           {list.map((p, i) => (

@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkPassword, endSession, requireAdmin, startSession, adminConfigured } from "@/lib/auth";
-import { getAllProjects, saveProjects, saveSite } from "@/lib/store";
+import { getAllProjects, getEnquiries, saveEnquiries, saveProjects, saveSite } from "@/lib/store";
 import type { ProjectRecord, SiteSettings } from "@/lib/schema";
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -156,3 +156,19 @@ export async function deleteProjectAction(slug: string): Promise<Result> {
   return { ok: true };
 }
 
+
+export async function setEnquiryHandled(id: string, handled: boolean): Promise<Result> {
+  await requireAdmin();
+  const all = await getEnquiries();
+  await saveEnquiries(all.map((e) => (e.id === id ? { ...e, handled } : e)));
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+export async function deleteEnquiry(id: string): Promise<Result> {
+  await requireAdmin();
+  const all = await getEnquiries();
+  await saveEnquiries(all.filter((e) => e.id !== id));
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}

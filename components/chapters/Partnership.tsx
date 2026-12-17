@@ -51,12 +51,17 @@ export default function Partnership({ email: CONTACT_EMAIL }: { email: string })
       </div>
 
       <div className="pt-about" id="about">
-        <p className="mono">About</p>
-        {STATEMENTS.map((s) => (
-          <p className="pt-statement" key={s}>
-            {s}
-          </p>
-        ))}
+        <p className="mono pt-about-label">About</p>
+        <ol className="pt-statements">
+          {STATEMENTS.map((s, i) => (
+            <li key={s}>
+              <span className="mono" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <p className="pt-statement">{s}</p>
+            </li>
+          ))}
+        </ol>
       </div>
 
       <div className="pt-contact">

@@ -139,6 +139,19 @@ const SHAPES: ((g: G) => void)[] = [
     g.lineWidth = 34;
     line(g, 130, 195, 180, 248, 275, 140);
   },
+  // The DeusX star: the figure at rest, after the last capability. Used by the contact page.
+  (g) => {
+    g.lineWidth = 12;
+    g.beginPath();
+    g.moveTo(200, 24);
+    g.quadraticCurveTo(214, 186, 376, 200);
+    g.quadraticCurveTo(214, 214, 200, 376);
+    g.quadraticCurveTo(186, 214, 24, 200);
+    g.quadraticCurveTo(186, 186, 200, 24);
+    g.closePath();
+    g.fill();
+    g.stroke();
+  },
 ];
 
 type P = { x: number; y: number };
@@ -167,7 +180,27 @@ function points(): P[][] {
   return cache;
 }
 
-type Dot = { x: number; y: number; vx: number; vy: number; tx: number; ty: number; r: number; on: number };
+type Dot = { x: number; y: number; vx: number; vy: number; tx: number; ty: number; r: number; on: number; h: number };
+
+/** `color="spectrum"` paints each dot from the logo's sweep, and the sweep keeps moving. */
+const BANDS = 36;
+const STOPS: [number, number, number][] = [
+  [0x02, 0x2b, 0xc5], // cobalt
+  [0x44, 0xde, 0xdc], // cyan
+  [0xfb, 0xe2, 0x54], // yellow
+  [0xf9, 0xb1, 0x1f], // amber
+  [0xf2, 0x2a, 0x1b], // red
+  [0xe6, 0x20, 0x91], // magenta
+  [0xe9, 0x55, 0xc3], // pink
+  [0x02, 0x2b, 0xc5], // back to cobalt, so it loops without a seam
+];
+const SPECTRUM = Array.from({ length: BANDS }, (_, i) => {
+  const at = (i / BANDS) * (STOPS.length - 1);
+  const k = Math.floor(at);
+  const f = at - k;
+  const [r, g, b] = STOPS[k].map((v, c) => Math.round(v + (STOPS[k + 1][c] - v) * f));
+  return `rgb(${r} ${g} ${b})`;
+});
 
 export default function DotFigure({ shape, color, className = "" }: { shape: number; color: string; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -181,8 +214,9 @@ export default function DotFigure({ shape, color, className = "" }: { shape: num
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const sets = points();
     const total = Math.max(...sets.map((s) => s.length));
-    const dots: Dot[] = Array.from({ length: total }, () => ({ x: Math.random() * SIZE, y: Math.random() * SIZE, vx: 0, vy: 0, tx: 200, ty: 200, r: 0, on: 0 }));
+    const dots: Dot[] = Array.from({ length: total }, () => ({ x: Math.random() * SIZE, y: Math.random() * SIZE, vx: 0, vy: 0, tx: 200, ty: 200, r: 0, on: 0, h: 0 }));
     const pointer = { x: -1e4, y: -1e4 };
+    const buckets: Dot[][] = Array.from({ length: BANDS }, () => []);
     let ink = first.current.color;
     let raf = 0;
     let visible = false;
@@ -199,6 +233,8 @@ export default function DotFigure({ shape, color, className = "" }: { shape: num
         const used = k === 0 || j !== Math.floor(((k - 1) * set.length) / total);
         d.tx = set[j].x;
         d.ty = set[j].y;
+        // where this dot sits along the sweep: diagonally across the figure
+        d.h = ((set[j].x * 0.65 + set[j].y * 0.35) / SIZE) * BANDS * 0.9;
         d.on = used ? 1 : 0;
         if (reduced) {
           d.x = d.tx;
@@ -213,17 +249,27 @@ export default function DotFigure({ shape, color, className = "" }: { shape: num
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
-      ctx.fillStyle = ink;
-      ctx.beginPath();
+      const spectrum = ink === "spectrum";
+      const shift = spectrum && !reduced ? t * 5 : 0;
+      for (const list of buckets) list.length = 0;
       for (const d of dots) {
         if (d.r < 0.04) continue;
-        // A signal ripples out from the centre.
-        const pulse = reduced ? 1 : 1 + 0.3 * Math.sin(t * 3 - Math.hypot(d.tx - 200, d.ty - 200) * 0.045);
-        const r = GAP * 0.36 * d.r * pulse;
-        ctx.moveTo(d.x + r, d.y);
-        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+        // one colour at a time keeps it to a handful of fills; the sweep slides along as time passes
+        buckets[spectrum ? Math.floor((((d.h + shift) % BANDS) + BANDS) % BANDS) : 0].push(d);
       }
-      ctx.fill();
+      buckets.forEach((list, i) => {
+        if (!list.length) return;
+        ctx.fillStyle = spectrum ? SPECTRUM[i] : ink;
+        ctx.beginPath();
+        for (const d of list) {
+          // A signal ripples out from the centre.
+          const pulse = reduced ? 1 : 1 + 0.3 * Math.sin(t * 3 - Math.hypot(d.tx - 200, d.ty - 200) * 0.045);
+          const r = GAP * 0.36 * d.r * pulse;
+          ctx.moveTo(d.x + r, d.y);
+          ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      });
     };
 
     const tick = (now: number) => {

@@ -1238,24 +1238,43 @@ html.anim .brand-lab {
   height: 100%;
 }
 .pt-about {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
   background: var(--ink);
   color: var(--paper);
-  padding: 20vh var(--gutter);
+  padding: clamp(96px, 18vh, 200px) var(--gutter);
 }
-.pt-about > .mono {
+.pt-about-label {
+  grid-column: 1 / span 3;
   opacity: 0.55;
-  margin-bottom: 8vh;
+}
+/* one steady column: every statement starts on the same line and breaks into even lines */
+.pt-statements {
+  grid-column: 4 / -1;
+}
+.pt-statements li {
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr);
+  column-gap: clamp(16px, 3vw, 40px);
+  padding: clamp(28px, 6vh, 64px) 0;
+  border-top: 1px solid color-mix(in oklab, var(--paper) 22%, transparent);
+}
+.pt-statements li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.pt-statements li > .mono {
+  opacity: 0.45;
+  padding-top: 0.5em;
 }
 .pt-statement {
-  font-size: clamp(2rem, 5.6vw, 6rem);
+  max-width: 24ch;
+  font-size: clamp(1.9rem, 4.2vw, 4.6rem);
   font-weight: 300;
   letter-spacing: -0.04em;
-  line-height: 1;
-  max-width: 17ch;
-  margin-bottom: 0.7em;
-}
-.pt-statement:nth-of-type(even) {
-  margin-left: clamp(0px, 18vw, 320px);
+  line-height: 1.06;
+  text-wrap: balance;
 }
 .pt-contact {
   display: grid;
@@ -1361,8 +1380,19 @@ html.anim .brand-lab {
   .pt-fields {
     grid-template-columns: 1fr;
   }
-  .pt-statement:nth-of-type(even) {
-    margin-left: 8vw;
+  .pt-about {
+    grid-template-columns: 1fr;
+    row-gap: 32px;
+  }
+  .pt-about-label,
+  .pt-statements {
+    grid-column: 1;
+  }
+  .pt-statements li {
+    grid-template-columns: 2.4ch minmax(0, 1fr);
+  }
+  .pt-statement {
+    font-size: clamp(1.6rem, 7vw, 2.6rem);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1981,6 +2011,7 @@ html.anim .brand-lab {
   font-weight: 300;
   line-height: 0.95;
   letter-spacing: -0.055em;
+  text-wrap: balance;
 }
 .pg-title em {
   font-style: normal;
@@ -1988,6 +2019,7 @@ html.anim .brand-lab {
 }
 .pg-lead {
   max-width: 44ch;
+  text-wrap: balance;
   font-size: clamp(1.05rem, 1.4vw, 1.3rem);
   line-height: 1.4;
 }
@@ -2069,24 +2101,300 @@ html.anim .brand-lab {
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 100vh;
+  /* a warmer off-white than the other pages, so the colour has something soft to sit on */
+  background: oklch(93.5% 0.022 88);
+}
+.ct-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100svh;
 }
 .ct .pg-head {
   align-content: start;
+  padding-top: 124px;
+  padding-bottom: 20px;
 }
 .ct .pg-title {
-  font-size: clamp(2.8rem, 6.4vw, 7rem);
-}
-.ct .pt-form {
-  padding-top: 150px;
-  align-content: start;
-  border-left: 1px solid oklch(17% 0.01 60 / 0.25);
+  font-size: clamp(2.8rem, 4.8vw, 5.6rem);
+  max-width: none;
 }
 .ct-details {
   font-size: 1.2rem;
 }
+
+/* the live brief: the figure turns into what you ask for, and your answers collect beneath it */
+.ct-panel {
+  flex: 1;
+  display: grid;
+  grid-template-rows: minmax(160px, 1fr) auto;
+  gap: 16px;
+  padding: 0 var(--gutter) 28px;
+}
+.ct-figbox {
+  position: relative;
+  min-height: 0;
+}
+.ct-fig {
+  position: absolute;
+  inset: 0;
+}
+.ct-ledger {
+  display: grid;
+  gap: 4px;
+}
+/* one stop of the logo's spectrum per answer; the row floods with it once answered */
+.ct-ledger > div {
+  --c: var(--cobalt);
+  --t: var(--paper);
+  position: relative;
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 14px;
+  padding: 6px 14px 6px 18px;
+  background: color-mix(in oklab, var(--c) 10%, transparent);
+  box-shadow: inset 6px 0 0 var(--c);
+  transition: background 0.5s var(--ease), color 0.5s var(--ease);
+}
+.ct-ledger > div:nth-child(2) {
+  --c: var(--cyan);
+  --t: var(--ink);
+}
+.ct-ledger > div:nth-child(3) {
+  --c: var(--yellow);
+  --t: var(--ink);
+}
+.ct-ledger > div:nth-child(4) {
+  --c: var(--amber);
+  --t: var(--ink);
+}
+.ct-ledger > div:nth-child(5) {
+  --c: var(--magenta);
+  --t: var(--ink);
+}
+.ct-ledger > div[data-filled] {
+  background: var(--c);
+  color: var(--t);
+}
+.ct-ledger dt {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+.ct-ledger dd {
+  font-size: clamp(1.05rem, 1.45vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ct-ledger > div:not([data-filled]) dd {
+  opacity: 0.3;
+  font-weight: 400;
+}
+
+/* the conversation */
+.ct-flow {
+  display: grid;
+  align-content: start;
+  gap: 40px;
+  padding: 150px var(--gutter) 10vh;
+  border-left: 1px solid oklch(17% 0.01 60 / 0.25);
+  min-width: 0;
+}
+.ct-progress {
+  display: grid;
+  gap: 12px;
+}
+.ct-bar {
+  display: flex;
+  gap: 4px;
+}
+.ct-bar i {
+  flex: 1;
+  height: 3px;
+  background: color-mix(in oklab, var(--ink) 16%, transparent);
+  transition: background 0.4s ease;
+}
+.ct-bar i[data-on] {
+  background: var(--ink);
+}
+.ct-step {
+  display: grid;
+  gap: 26px;
+}
+.ct-q {
+  font-size: clamp(1.8rem, 3vw, 3.1rem);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  outline: none;
+}
+.ct-q em {
+  font-style: normal;
+  font-weight: 800;
+}
+.ct-hint {
+  margin-top: -8px;
+  opacity: 0.65;
+  max-width: 52ch;
+}
+.ct-hint a {
+  text-decoration: underline;
+}
+.ct-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ct-list {
+  display: grid;
+  gap: 8px;
+}
+.ct-channels {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ct-opt {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--ink);
+  background: none;
+  color: inherit;
+  text-align: left;
+  font-size: 1rem;
+  line-height: 1.25;
+  transition: background 0.25s ease, color 0.25s ease, padding 0.4s var(--ease);
+}
+.ct-grid .ct-opt {
+  justify-content: flex-start;
+}
+.ct-opt .mono {
+  flex: none;
+  opacity: 0.55;
+}
+.ct-opt:hover {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+.ct-list .ct-opt:hover {
+  padding-left: 22px;
+}
+.ct-opt[aria-pressed="true"],
+.ct-opt[aria-checked="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.ct-field {
+  display: grid;
+  gap: 6px;
+}
+.ct-fields {
+  display: grid;
+  gap: 22px;
+}
+.ct-field input,
+.ct-field textarea {
+  width: 100%;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  padding: 10px 0;
+  font-size: clamp(1.1rem, 1.6vw, 1.5rem);
+  resize: vertical;
+}
+.ct-field textarea {
+  border: 1px solid var(--ink);
+  padding: 14px;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+.ct-err {
+  color: var(--red);
+}
+.ct-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 18px;
+}
+.ct-actions .ct-next {
+  flex: 1;
+}
+.ct-back {
+  background: none;
+  border: 0;
+  padding: 0 4px;
+  color: inherit;
+  opacity: 0.7;
+}
+.ct-back:hover {
+  opacity: 1;
+}
+.ct-review > div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: baseline;
+  padding: 11px 0;
+  border-bottom: 1px solid color-mix(in oklab, var(--ink) 18%, transparent);
+}
+.ct-review dt {
+  opacity: 0.55;
+}
+.ct-review dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ct-review button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  opacity: 0.7;
+}
+.ct-review button:hover {
+  opacity: 1;
+}
+.ct-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
 @media (max-width: 899px) {
-  .cap,
   .ct {
+    grid-template-columns: 1fr;
+  }
+  .ct-left {
+    min-height: 0;
+  }
+  .ct-panel {
+    display: none;
+  }
+  .ct .pg-head {
+    padding-bottom: 8px;
+  }
+  .ct-flow {
+    padding-top: 32px;
+    gap: 28px;
+    border-left: 0;
+  }
+  .ct-grid,
+  .ct-channels {
+    grid-template-columns: 1fr;
+  }
+  .ct-review > div {
+    grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  }
+}
+@media (max-width: 899px) {
+  .cap {
     grid-template-columns: 1fr;
   }
   .cap-fig {
@@ -2099,13 +2407,6 @@ html.anim .brand-lab {
   }
   .pg-stages p {
     grid-column: 2;
-  }
-  .ct .pg-head {
-    padding-bottom: 24px;
-  }
-  .ct .pt-form {
-    padding-top: 32px;
-    border-left: 0;
   }
 }
 

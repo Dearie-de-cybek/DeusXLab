@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
-import { getAllProjects, getSite } from "@/lib/store";
+import { getAllProjects, getEnquiries, getSite } from "@/lib/store";
 
 export default async function Overview() {
   await requireAdmin();
-  const [projects, site] = await Promise.all([getAllProjects(), getSite()]);
+  const [projects, site, enquiries] = await Promise.all([getAllProjects(), getSite(), getEnquiries()]);
+  const fresh = enquiries.filter((e) => !e.handled).length;
   const live = projects.filter((p) => p.published);
   const socials = site.social.filter((s) => s.visible && s.url);
   const todo: { text: string; href: string }[] = [];
@@ -18,6 +19,7 @@ export default async function Overview() {
   if (noOutcome) todo.push({ text: `${noOutcome} live case stud${noOutcome > 1 ? "ies have" : "y has"} no verified outcome.`, href: "/admin/projects" });
 
   const cards = [
+    { n: fresh, of: enquiries.length, label: "New enquiries", href: "/admin/enquiries" },
     { n: live.length, of: projects.length, label: "Projects live", href: "/admin/projects" },
     { n: site.nav.filter((n) => n.visible).length, of: site.nav.length, label: "Header links", href: "/admin/navigation" },
     { n: socials.length, of: site.social.length, label: "Social links", href: "/admin/footer" },

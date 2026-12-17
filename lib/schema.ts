@@ -21,6 +21,24 @@ export const SOCIAL_PLATFORMS = [
 ] as const;
 export type SocialLink = { id: string; platform: (typeof SOCIAL_PLATFORMS)[number]; label: string; url: string; visible: boolean };
 
+export const CHANNELS = ["email", "phone", "whatsapp"] as const;
+export type Channel = (typeof CHANNELS)[number];
+
+/** One conversation from the contact page. Holds a visitor's personal details: never commit data/enquiries.json. */
+export type Enquiry = {
+  id: string;
+  at: string;
+  needs: string[];
+  note: string;
+  timing: string;
+  name: string;
+  company: string;
+  channel: Channel;
+  contact: string;
+  bestTime: string;
+  handled: boolean;
+};
+
 export type PageMeta = { title: string; description: string; ogImage: string };
 
 export type Product = { id: string; name: string; line: string; description: string; url: string; visible: boolean };
