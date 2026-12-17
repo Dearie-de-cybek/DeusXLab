@@ -11,9 +11,9 @@ type Go = (href: string, opts: { x: number; y: number; color?: string }) => void
 const FIELD = 'url("/brand/field-poster.webp") center / cover';
 /** The veil is painted in the destination's own background, as project links do with their palette. */
 const surfaceOf = (path: string) => {
-  if (path === "/" || path === "/method") return { veil: FIELD, star: "var(--paper)" };
-  if (path === "/products") return { veil: "var(--ink)", star: "var(--paper)" };
-  return { veil: "var(--paper)", star: "var(--ink)" };
+  if (path === "/" || path === "/method") return { veil: FIELD, star: "var(--paper)", fill: 0 };
+  if (path === "/products") return { veil: "var(--ink)", star: "var(--paper)", fill: 1 };
+  return { veil: "var(--paper)", star: "var(--ink)", fill: 1 };
 };
 const isLight = (hex: string) => {
   const n = parseInt(hex.slice(1), 16);
@@ -48,9 +48,10 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
       }
       busy.current = true;
       pending.current = { x, y };
-      const s = color ? { veil: color, star: isLight(color) ? "var(--ink)" : "var(--paper)" } : surfaceOf(url.pathname);
+      const s = color ? { veil: color, star: isLight(color) ? "var(--ink)" : "var(--paper)", fill: 0 } : surfaceOf(url.pathname);
       el.style.setProperty("--veil", s.veil);
       el.style.setProperty("--veil-ink", s.star);
+      el.style.setProperty("--veil-fill", String(s.fill));
       el.style.visibility = "visible";
       el.style.clipPath = `circle(0px at ${x}px ${y}px)`;
       const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 40;
@@ -82,7 +83,14 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
       {children}
       <div ref={veil} className="veil" aria-hidden="true">
         <svg ref={star} viewBox="0 0 100 100" className="veil-star">
+          <defs>
+            <clipPath id="veil-mark">
+              <path d={STAR_PATH} />
+            </clipPath>
+          </defs>
           <path d={STAR_PATH} fill="currentColor" />
+          {/* the logo's own gradient, where the veil is a plain surface */}
+          <image className="veil-fill" href="/brand/mark-fill.webp" x="-13.7" y="-25.35" width="128.6" height="160.7" preserveAspectRatio="none" clipPath="url(#veil-mark)" />
         </svg>
       </div>
     </Ctx.Provider>

@@ -129,8 +129,11 @@ main {
   color: var(--veil-ink, var(--paper));
 }
 .veil-star {
-  width: 72px;
+  width: 104px;
   will-change: transform;
+}
+.veil-fill {
+  opacity: var(--veil-fill, 0);
 }
 
 /* ---------- header ---------- */
@@ -425,7 +428,7 @@ html.anim .brand-lab {
   }
   .poss-panel {
     position: static;
-    min-height: 100vh;
+    min-height: 100svh;
   }
   .poss-word {
     --p: 1;
@@ -1204,7 +1207,7 @@ html.anim .brand-lab {
 @media (prefers-reduced-motion: reduce) {
   .mt {
     height: auto;
-    min-height: 100vh;
+    min-height: 100svh;
   }
 }
 
@@ -1279,7 +1282,7 @@ html.anim .brand-lab {
 .pt-contact {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 100vh;
+  min-height: 100svh;
 }
 .pt-window {
   display: grid;
@@ -1408,7 +1411,7 @@ html.anim .brand-lab {
 .archive-page {
   background: var(--paper);
   color: var(--ink);
-  min-height: 100vh;
+  min-height: 100svh;
 }
 .ar {
   margin-top: clamp(56px, 10vh, 120px);
@@ -2100,7 +2103,7 @@ html.anim .brand-lab {
 .ct {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 100vh;
+  min-height: 100svh;
   /* a warmer off-white than the other pages, so the colour has something soft to sit on */
   background: oklch(93.5% 0.022 88);
 }
@@ -2625,5 +2628,91 @@ html.anim .brand-lab {
   /* Keeps the footer to one screen on phones; the same links live on /capabilities. */
   .sf-cols nav[aria-label="Capabilities"] {
     display: none;
+  }
+}
+
+/* ---------- phones and tablets ---------- */
+@media (max-width: 1024px) {
+  /* Page copy slides under the transparent header. A soft blur behind it keeps the logo and menu legible on every page. */
+  .header::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -16px 0;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    -webkit-mask-image: linear-gradient(to bottom, oklch(0% 0 0) 55%, transparent);
+    mask-image: linear-gradient(to bottom, oklch(0% 0 0) 55%, transparent);
+  }
+  .menu-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .menu-btn span {
+    left: 10px;
+    right: 10px;
+  }
+  .menu-btn span:first-child {
+    top: 17px;
+  }
+  .menu-btn span:last-child {
+    top: 25px;
+  }
+}
+/* Fingers, not cursors: every control gets at least a 44px target. */
+@media (pointer: coarse) {
+  .nav a {
+    padding: 12px 0;
+  }
+  .sf-cols li {
+    padding: 0;
+  }
+  .sf-cols a,
+  .sf-base a,
+  .cs-links a,
+  .ca-roles a,
+  .ct-details a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .ar-bar button {
+    min-height: 44px;
+  }
+  .pt-chips button {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+}
+@media (max-width: 760px) {
+  /* The home form's choices: one per row, full width, easy to hit. */
+  .pt-chips {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .pt-chips button {
+    text-align: left;
+  }
+  .wl-label span,
+  .wl-link span {
+    font-size: 0.72rem;
+  }
+  /* Faint stages were unreadable on the saturated colour floods. */
+  .mt-steps li {
+    opacity: 0.62;
+  }
+  .mt-steps li[data-past="true"] {
+    opacity: 0.8;
+  }
+  .mt-steps {
+    font-size: 0.78rem;
+  }
+}
+@media (pointer: coarse) {
+  .brand {
+    padding: 5px 0;
+    margin: -5px 0;
   }
 }

@@ -1,15 +1,21 @@
+import Image from "next/image";
 import type { ProjectRecord } from "@/lib/schema";
 import type { Shot } from "@/lib/content";
 import PlateArt from "./PlateArt";
 
 const host = (u?: string) => (u ? u.replace(/^https?:\/\//, "").replace(/\/$/, "") : "");
 
+/** Widths the screen needs, so a phone is never sent the desktop capture. */
+const SIZES = { phone: "(max-width: 760px) 44vw, 300px", wide: "(max-width: 760px) 92vw, (max-width: 1200px) 60vw, 760px" };
+
+/** One capture. Local files go through the image optimiser; a pasted external address is shown as it is. */
+function Pic({ shot, alt, priority, sizes }: { shot: Shot; alt: string; priority?: boolean; sizes: string }) {
+  return <Image src={shot.src} alt={alt} width={shot.w} height={shot.h} sizes={sizes} priority={priority} loading={priority ? undefined : "lazy"} unoptimized={/^(https?:)?\/\//.test(shot.src)} />;
+}
+
 /** A real capture in a quiet frame: a browser bar for desktop, a bezel for phone, nothing for plain. */
 export function ShotFrame({ shot, p, priority = false, sizes }: { shot: Shot; p: ProjectRecord; priority?: boolean; sizes?: string }) {
-  const img = (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={shot.src} alt={shot.caption || `${p.title} screenshot`} width={shot.w} height={shot.h} loading={priority ? "eager" : "lazy"} decoding="async" sizes={sizes} />
-  );
+  const img = <Pic shot={shot} alt={shot.caption || `${p.title} screenshot`} priority={priority} sizes={sizes ?? (shot.kind === "phone" ? SIZES.phone : SIZES.wide)} />;
   if (shot.kind === "phone")
     return (
       <figure className="dv dv-phone">
@@ -70,8 +76,7 @@ export default function Composition({ p, priority = false }: { p: ProjectRecord;
     const s = desk[0] ?? phones[0];
     return (
       <div className="cmp cmp-bleed" style={style}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={s.src} alt={s.caption || `${p.title} screenshot`} width={s.w} height={s.h} loading={priority ? "eager" : "lazy"} decoding="async" />
+        <Pic shot={s} alt={s.caption || `${p.title} screenshot`} priority={priority} sizes="100vw" />
       </div>
     );
   }

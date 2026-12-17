@@ -115,9 +115,17 @@ export default function FieldShader({ onReady }: { onReady?: () => void }) {
     // Adaptive quality: the field is atmosphere, never worth a dropped scroll frame.
     const LEVELS = [0.5, 0.36, 0.25];
     let level = 0;
-    const resize = () => {
+    let sizeW = 0;
+    let sizeH = 0;
+    const resize = (e?: Event) => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      // Phones fire resize each time the URL bar slides in or out; re-allocating the canvas for that causes a flash and a dropped frame.
+      if (e && w === sizeW && Math.abs(h - sizeH) < 160) return;
+      sizeW = w;
+      sizeH = h;
       renderer.dpr = LEVELS[level];
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setSize(w, h);
       program.uniforms.uRes.value = [gl.canvas.width, gl.canvas.height];
     };
     resize();

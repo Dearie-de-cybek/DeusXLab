@@ -225,7 +225,7 @@ export default function Wall({ projects }: { projects: ProjectRecord[] }) {
                 onPointerEnter={(e) => e.pointerType === "mouse" && setHot(i)}
                 onPointerLeave={point(null)}
               >
-                <div className="wl-media">{shot ? <ShotFrame shot={shot} p={p} /> : <PhoneArt p={p} />}</div>
+                <div className="wl-media">{shot ? <ShotFrame shot={shot} p={p} sizes={shot.kind === "phone" ? "(max-width: 760px) 160px, 240px" : "(max-width: 760px) 340px, 520px"} /> : <PhoneArt p={p} />}</div>
                 <div className="wl-label">
                   <b>{p.title}</b>
                   <span className="mono">{p.industry || p.kind}</span>

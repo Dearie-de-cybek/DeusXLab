@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { STAR_PATH } from "./Star";
 
 /**
  * One body of dots that takes a different shape for each capability, in the same dot language as the footer
@@ -139,18 +140,13 @@ const SHAPES: ((g: G) => void)[] = [
     g.lineWidth = 34;
     line(g, 130, 195, 180, 248, 275, 140);
   },
-  // The DeusX star: the figure at rest, after the last capability. Used by the contact page.
+  // The DeusX mark: the figure at rest, after the last capability. Used by the contact page.
   (g) => {
-    g.lineWidth = 12;
-    g.beginPath();
-    g.moveTo(200, 24);
-    g.quadraticCurveTo(214, 186, 376, 200);
-    g.quadraticCurveTo(214, 214, 200, 376);
-    g.quadraticCurveTo(186, 214, 24, 200);
-    g.quadraticCurveTo(186, 186, 200, 24);
-    g.closePath();
-    g.fill();
-    g.stroke();
+    g.save();
+    g.translate(20, 20);
+    g.scale(3.6, 3.6);
+    g.fill(new Path2D(STAR_PATH));
+    g.restore();
   },
 ];
 
