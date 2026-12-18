@@ -1,13 +1,12 @@
 import { buildTopicMarkdown } from "@/lib/llms";
-import { requestOrigin } from "@/lib/seo";
+import { siteOrigin } from "@/lib/seo";
 import { getSite } from "@/lib/store";
 
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string[] }> }) {
   const { seo } = await getSite();
   if (!seo.indexable) return new Response("Not found", { status: 404 });
-  const origin = requestOrigin(seo.url, req.headers, req.url) ?? new URL(req.url).origin;
   const { slug } = await params;
-  const md = await buildTopicMarkdown(origin, slug);
+  const md = await buildTopicMarkdown(siteOrigin(seo.url), slug);
   if (!md) return new Response("Not found", { status: 404 });
   return new Response(md, {
     headers: {

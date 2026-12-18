@@ -28,52 +28,20 @@ export function normalizeSiteUrl(raw?: string | null): string {
   }
 }
 
+/** The public address of the site, used when nothing else is configured. */
+export const DEFAULT_SITE_URL = "https://www.deusxlab.com";
+
 /**
- * Static configured public origin for SSG pages/layouts (does not touch request headers).
+ * The origin for canonical links, robots.txt, sitemap.xml and llms.txt. It is never taken from the host's own
+ * address (VERCEL_URL and friends, or the request headers), which would advertise a deployment alias.
  */
-export function siteOrigin(seoUrl: string): string | undefined {
-  const candidates = [
-    seoUrl,
-    process.env.NEXT_PUBLIC_SITE_URL,
-    process.env.SITE_URL,
-    process.env.COOLIFY_URL,
-    process.env.COOLIFY_FQDN,
-    process.env.VERCEL_PROJECT_PRODUCTION_URL,
-    process.env.VERCEL_URL,
-  ];
+export function siteOrigin(seoUrl: string): string {
+  const candidates = [seoUrl, process.env.NEXT_PUBLIC_SITE_URL, process.env.SITE_URL, process.env.COOLIFY_URL, process.env.COOLIFY_FQDN];
   for (const c of candidates) {
     const norm = normalizeSiteUrl(c);
     if (norm) return norm;
   }
-  return undefined;
-}
-
-/**
- * Dynamic request-aware origin for robots.txt, sitemap.xml, and llms.txt endpoints.
- * Falls back to request headers when no static origin is configured.
- */
-export function requestOrigin(seoUrl: string, hdrs?: Headers | null, reqUrl?: string): string | undefined {
-  const configured = siteOrigin(seoUrl);
-  if (configured) return configured;
-  if (hdrs) {
-    const host = (hdrs.get("x-forwarded-host") || hdrs.get("host") || "").split(",")[0]?.trim();
-    if (host) {
-      const proto =
-        hdrs.get("x-forwarded-proto")?.split(",")[0]?.trim() ||
-        (/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host) ? "http" : "https");
-      const norm = normalizeSiteUrl(`${proto}://${host}`);
-      if (norm) return norm;
-    }
-  }
-  if (reqUrl) {
-    try {
-      const norm = normalizeSiteUrl(new URL(reqUrl).origin);
-      if (norm) return norm;
-    } catch {
-      return undefined;
-    }
-  }
-  return undefined;
+  return DEFAULT_SITE_URL;
 }
 
 /** Collapses whitespace and truncates cleanly on a word boundary. */
