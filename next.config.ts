@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   reactStrictMode: true,
   images: { formats: ["image/avif", "image/webp"] },
+  experimental: { agentUpgrade: "security" },
   async rewrites() {
     return [
       { source: "/.well-known/llms.txt", destination: "/llms.txt" },
