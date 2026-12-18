@@ -1,4 +1,5 @@
 "use client";
+import { trackContactSubmitted } from "@/lib/analytics";
 import { useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import type { Capability } from "@/lib/content";
@@ -68,8 +69,10 @@ export default function ContactStudio({ intro, email, capabilities }: { intro: R
     setError("");
     try {
       const r = await submitEnquiry({ needs, note, timing, name, company, channel, contact, bestTime, website: trap });
-      if (r.ok) go("done");
-      else setError(r.error);
+      if (r.ok) {
+        if (!trap) trackContactSubmitted();
+        go("done");
+      } else setError(r.error);
     } catch {
       setError("Something went wrong sending that. Please try again.");
     }
