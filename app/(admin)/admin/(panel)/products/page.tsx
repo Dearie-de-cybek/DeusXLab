@@ -14,7 +14,7 @@ export default async function Page() {
           Our products, <em>in your words.</em>
         </h1>
       </header>
-      <SiteEditor initial={await getSite()} mode="products" />
+      <SiteEditor initial={await getSite(true)} mode="products" />
     </>
   );
 }

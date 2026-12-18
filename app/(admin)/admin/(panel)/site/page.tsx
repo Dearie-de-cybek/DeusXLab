@@ -14,7 +14,7 @@ export default async function Page() {
           Identity, contact <em>and meta data.</em>
         </h1>
       </header>
-      <SiteEditor initial={await getSite()} mode="site" />
+      <SiteEditor initial={await getSite(true)} mode="site" />
     </>
   );
 }

@@ -47,7 +47,7 @@ export function SaveBar({ dirty, savedAt, error, pending, onSave, extra }: { dir
       <span className="ad-savebar-actions">
         {extra}
         <button type="button" className="ad-btn ad-btn-primary" onClick={onSave} disabled={pending || !dirty}>
-          {pending ? "Saving" : "Save and publish"}
+          {pending ? "Saving" : "Save"}
         </button>
       </span>
     </div>
@@ -355,7 +355,7 @@ export function ShotsEditor({ shots, onChange }: { shots: ShotRow[]; onChange: (
           {err}
         </small>
       )}
-      <small>The first capture leads. Desktop shows in a browser frame, phone in a device frame, plain as-is. JPG, PNG, WebP, AVIF or GIF, up to 8 MB each.</small>
+      <small>The first capture leads. Desktop shows in a browser frame, phone in a device frame, plain as-is. JPG, PNG, WebP, AVIF or GIF, up to 4 MB each.</small>
     </div>
   );
 }

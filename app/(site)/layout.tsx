@@ -5,15 +5,14 @@ import Stage from "@/components/Stage";
 import Header from "@/components/Header";
 import SiteFooter from "@/components/SiteFooter";
 import { TransitionProvider } from "@/components/PageTransition";
-import { getSite } from "@/lib/store";
-import { capabilities } from "@/lib/content";
+import { getContent, getSite } from "@/lib/store";
 import { absUrl, buildRobots, buildSiteGraph, ldJson, siteOrigin, truncateMeta } from "@/lib/seo";
 
 const sans = Host_Grotesk({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { seo, pages, identity } = await getSite();
+  const [{ seo, pages, identity }, { capabilities }] = await Promise.all([getSite(), getContent()]);
   const home = pages.home;
   const defaultTitle =
     home.title ||
@@ -76,13 +75,13 @@ export async function generateViewport(): Promise<Viewport> {
 const animFlag = `try{if(location.pathname==='/'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('anim');setTimeout(function(){document.documentElement.classList.remove('anim')},6000)}}catch(e){}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const site = await getSite();
+  const [site, { capabilities }] = await Promise.all([getSite(), getContent()]);
   const origin = siteOrigin(site.seo.url);
   return (
     <html lang="en" data-theme="dark" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: animFlag }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(buildSiteGraph(site, origin)) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(buildSiteGraph(site, capabilities, origin)) }} />
       </head>
       <body>
         <a className="skip" href="#main">

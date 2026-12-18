@@ -14,7 +14,7 @@ export default async function Page() {
           Header links, <em>as visitors see them.</em>
         </h1>
       </header>
-      <SiteEditor initial={await getSite()} mode="navigation" />
+      <SiteEditor initial={await getSite(true)} mode="navigation" />
     </>
   );
 }

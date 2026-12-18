@@ -3,13 +3,14 @@ import { useRef } from "react";
 import { gsap, useGSAP, MOTION, REDUCED } from "@/lib/gsap";
 import { STAR_PATH } from "../Star";
 import ContactForm from "../ContactForm";
-import { STATEMENTS } from "@/lib/site";
+import type { SiteContent } from "@/lib/content";
 
 
 /**
  * Chapter 7 - Partnership. The star opens as an aperture onto the field, then About, then the contact as a sentence.
  */
-export default function Partnership({ email: CONTACT_EMAIL }: { email: string }) {
+export default function Partnership({ email: CONTACT_EMAIL, content }: { email: string; content: SiteContent }) {
+  const { partnership: text, statements, capabilities } = content;
   const root = useRef<HTMLElement>(null);
   useGSAP(
     () => {
@@ -35,8 +36,8 @@ export default function Partnership({ email: CONTACT_EMAIL }: { email: string })
       <div className="pt-open">
         <div className="pt-open-stick">
           <div className="pt-open-copy">
-            <p className="mono">07 / Partnership</p>
-            <h2 className="pt-big">Let&rsquo;s build the system.</h2>
+            <p className="mono">{text.kicker}</p>
+            <h2 className="pt-big">{text.headline}</h2>
           </div>
           <svg className="pt-ink" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
@@ -51,9 +52,9 @@ export default function Partnership({ email: CONTACT_EMAIL }: { email: string })
       </div>
 
       <div className="pt-about" id="about">
-        <p className="mono pt-about-label">About</p>
+        <p className="mono pt-about-label">{text.aboutLabel}</p>
         <ol className="pt-statements">
-          {STATEMENTS.map((s, i) => (
+          {statements.map((s, i) => (
             <li key={s}>
               <span className="mono" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
@@ -70,7 +71,7 @@ export default function Partnership({ email: CONTACT_EMAIL }: { email: string })
           <img src="/brand/deusx-lockup.png" alt="" width={756} height={329} />
         </div>
 
-        <ContactForm email={CONTACT_EMAIL} />
+        <ContactForm email={CONTACT_EMAIL} capabilities={capabilities} />
       </div>
     </section>
   );

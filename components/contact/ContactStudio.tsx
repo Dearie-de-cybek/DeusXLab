@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { capabilities } from "@/lib/content";
+import type { Capability } from "@/lib/content";
 import type { Channel } from "@/lib/schema";
 import { submitEnquiry } from "@/app/(site)/contact/actions";
 import DotFigure from "../DotFigure";
@@ -15,7 +15,6 @@ const CHANNEL: Record<Channel, { label: string; type: string; auto: string; hint
   phone: { label: "Phone call", type: "tel", auto: "tel", hint: "+234 800 000 0000", verb: "call" },
   whatsapp: { label: "WhatsApp", type: "tel", auto: "tel", hint: "+234 800 000 0000", verb: "message" },
 };
-const STAR = capabilities.length; // the resting figure in DotFigure
 const pad = (n: number) => String(n).padStart(2, "0");
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -25,7 +24,8 @@ type Step = "needs" | "note" | "timing" | "name" | "reach" | "time" | "review" |
  * The contact page as a conversation: one question at a time, answers build a brief on the left, and the dot
  * figure there turns into whatever the visitor says they need. Sent answers are saved for the CRM (see contact/actions.ts).
  */
-export default function ContactStudio({ intro, email }: { intro: React.ReactNode; email: string }) {
+export default function ContactStudio({ intro, email, capabilities }: { intro: React.ReactNode; email: string; capabilities: Capability[] }) {
+  const STAR = capabilities.length; // the resting figure in DotFigure
   const [step, setStep] = useState<Step>("needs");
   const [needs, setNeeds] = useState<string[]>([]);
   const [note, setNote] = useState("");

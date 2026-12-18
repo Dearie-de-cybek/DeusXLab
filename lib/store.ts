@@ -1,29 +1,57 @@
 /**
- * File-backed CRM store. JSON lives in /data, so content is versioned with the repo and needs no database.
- * Server only. On a read-only host (e.g. Vercel serverless) swap `readJson`/`writeJson` for KV/DB; callers do not change.
+ * Content store. JSON lives in /data, so content is versioned with the repo and needs no database. Server only.
+ *
+ * Public pages read the files deployed with the site. The admin passes `draft` so that it reads what it last saved,
+ * which on a read-only host is the draft branch on GitHub (lib/github-content.ts). Locally it is the same files.
  */
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { projects as seedProjects } from "./content";
+import bundledContent from "@/data/content.json";
+import bundledProjects from "@/data/projects.json";
+import type { SiteContent } from "./content";
+import { ContentError, githubConfig, githubContent } from "./github-content";
 import { defaultProject, defaultSite, type Enquiry, type ProjectRecord, type SiteSettings } from "./schema";
 
-const DIR = path.join(process.cwd(), "data");
+const dir = () => path.join(process.cwd(), "data");
 
-async function readJson<T>(file: string): Promise<T | null> {
+/** The GitHub store, or null when content lives on this machine's disk. */
+export function githubStore() {
+  const config = githubConfig(process.env);
+  return config ? githubContent(config) : null;
+}
+
+async function readDisk<T>(file: string): Promise<T | null> {
   try {
-    return JSON.parse(await fs.readFile(path.join(DIR, file), "utf8")) as T;
+    return JSON.parse(await fs.readFile(path.join(dir(), file), "utf8")) as T;
   } catch {
     return null;
   }
 }
 
-async function writeJson(file: string, data: unknown) {
-  await fs.mkdir(DIR, { recursive: true });
-  const target = path.join(DIR, file);
+async function writeDisk(file: string, data: string | Buffer) {
+  const target = path.join(dir(), file);
+  await fs.mkdir(path.dirname(target), { recursive: true });
   const tmp = `${target}.${process.pid}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(data, null, 2) + "\n", "utf8");
+  await fs.writeFile(tmp, data);
   await fs.rename(tmp, target);
 }
+
+async function readJson<T>(file: string, draft: boolean): Promise<T | null> {
+  const github = draft ? githubStore() : null;
+  if (!github) return readDisk<T>(file);
+  // Errors are thrown, not swallowed: saving on top of a failed read would overwrite real content with defaults.
+  const buf = await github.read(`data/${file}`);
+  return buf ? (JSON.parse(buf.toString("utf8")) as T) : null;
+}
+
+/** Writes a content file or upload. Enquiries never come through here: the repository is public. */
+async function writeContent(file: string, data: Buffer, by?: string) {
+  const github = githubStore();
+  if (github) return github.write(`data/${file}`, data, `content: update ${file}${by ? ` (admin: ${by})` : ""}`);
+  if (process.env.VERCEL) throw new ContentError("This host cannot save files. Set CONTENT_GITHUB_REPO, CONTENT_GITHUB_BRANCH and CONTENT_GITHUB_TOKEN.");
+  await writeDisk(file, data);
+}
+const writeJson = (file: string, data: unknown, by?: string) => writeContent(file, Buffer.from(JSON.stringify(data, null, 2) + "\n"), by);
 
 /** Merge stored values over defaults so older files keep working when fields are added. */
 function merge<T extends Record<string, unknown>>(base: T, over: unknown): T {
@@ -36,11 +64,18 @@ function merge<T extends Record<string, unknown>>(base: T, over: unknown): T {
   return out as T;
 }
 
-export async function getSite(): Promise<SiteSettings> {
-  return merge(defaultSite as unknown as Record<string, unknown>, await readJson("site.json")) as unknown as SiteSettings;
+export async function getSite(draft = false): Promise<SiteSettings> {
+  return merge(defaultSite as unknown as Record<string, unknown>, await readJson("site.json", draft)) as unknown as SiteSettings;
 }
-export async function saveSite(s: SiteSettings) {
-  await writeJson("site.json", s);
+export async function saveSite(s: SiteSettings, by?: string) {
+  await writeJson("site.json", s, by);
+}
+
+export async function getContent(draft = false): Promise<SiteContent> {
+  return merge(bundledContent as unknown as Record<string, unknown>, await readJson("content.json", draft)) as unknown as SiteContent;
+}
+export async function saveContent(c: SiteContent, by?: string) {
+  await writeJson("content.json", c, by);
 }
 
 const normalize = (p: Partial<ProjectRecord> & { slug: string }): ProjectRecord => {
@@ -53,11 +88,10 @@ const normalize = (p: Partial<ProjectRecord> & { slug: string }): ProjectRecord 
   return out;
 };
 
-/** Every project including hidden ones. Seeds from lib/content.ts until the first save. */
-export async function getAllProjects(): Promise<ProjectRecord[]> {
-  const stored = await readJson<ProjectRecord[]>("projects.json");
-  const list = stored ?? seedProjects.map((p) => ({ ...p, published: true }));
-  return list.map((p) => normalize(p));
+/** Every project including hidden ones. */
+export async function getAllProjects(draft = false): Promise<ProjectRecord[]> {
+  const stored = await readJson<ProjectRecord[]>("projects.json", draft);
+  return (stored ?? (bundledProjects as unknown as ProjectRecord[])).map((p) => normalize(p));
 }
 export async function getProjects(): Promise<ProjectRecord[]> {
   return (await getAllProjects()).filter((p) => p.published);
@@ -65,15 +99,33 @@ export async function getProjects(): Promise<ProjectRecord[]> {
 export async function getProjectBySlug(slug: string): Promise<ProjectRecord | undefined> {
   return (await getProjects()).find((p) => p.slug === slug);
 }
-export async function saveProjects(list: ProjectRecord[]) {
-  await writeJson("projects.json", list);
+export async function saveProjects(list: ProjectRecord[], by?: string) {
+  await writeJson("projects.json", list, by);
 }
 
-/** Newest first. */
+export async function saveUpload(name: string, data: Buffer, by?: string) {
+  await writeContent(`uploads/${name}`, data, by);
+}
+/** The deployed file, or (with `draft`) one that is saved but not yet published. */
+export async function readUpload(name: string, draft = false): Promise<Buffer | null> {
+  try {
+    return await fs.readFile(path.join(dir(), "uploads", name));
+  } catch {
+    const github = draft ? githubStore() : null;
+    return github ? github.read(`data/uploads/${name}`) : null;
+  }
+}
+
+/** In production enquiries are only emailed (lib/mail.ts); visitors' details are never stored. */
+export const enquiriesStored = () => process.env.NODE_ENV !== "production";
+
+/** Newest first. Local development only. */
 export async function getEnquiries(): Promise<Enquiry[]> {
-  const list = (await readJson<Enquiry[]>("enquiries.json")) ?? [];
+  if (!enquiriesStored()) return [];
+  const list = (await readDisk<Enquiry[]>("enquiries.json")) ?? [];
   return list.sort((a, b) => b.at.localeCompare(a.at));
 }
 export async function saveEnquiries(list: Enquiry[]) {
-  await writeJson("enquiries.json", list);
+  if (!enquiriesStored()) throw new ContentError("Enquiries are not stored in production.");
+  await writeDisk("enquiries.json", JSON.stringify(list, null, 2) + "\n");
 }

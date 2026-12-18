@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/auth";
-import { getEnquiries } from "@/lib/store";
+import { enquiriesStored, getEnquiries } from "@/lib/store";
 import EnquiryList from "@/components/admin/EnquiryList";
 
 export const metadata = { title: "Enquiries" };
@@ -14,7 +14,7 @@ export default async function Page() {
           Who wrote in, <em>and how to reach them.</em>
         </h1>
       </header>
-      <EnquiryList items={await getEnquiries()} />
+      {enquiriesStored() ? <EnquiryList items={await getEnquiries()} /> : <p className="ad-empty mono">Enquiries arrive by email. Nothing is stored on the site.</p>}
     </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { HERO } from "@/lib/site";
+import type { SiteContent } from "@/lib/content";
 import Star from "../Star";
 
 const SEEN = "dx-intro-seen";
@@ -11,7 +11,7 @@ const SEEN = "dx-intro-seen";
  * Content is in the DOM at first paint. The intro (about 1.6s) is skippable by any input and shortened on revisit:
  * the lockup sits in the field exactly as in the logo, then travels to the header slot while the headline rises through masks.
  */
-export default function Hero() {
+export default function Hero({ text }: { text: SiteContent["hero"] }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -91,18 +91,18 @@ export default function Hero() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="hero-lockup" src="/brand/deusx-lockup.png" alt="" width={756} height={329} aria-hidden="true" />
 
-      <h1 className="hero-title" aria-label={HERO.headline.join(" ")}>
-        {HERO.headline.map((line, i) => (
-          <span className="hero-line" key={line} aria-hidden="true">
+      <h1 className="hero-title" aria-label={text.headline.join(" ")}>
+        {text.headline.map((line, i) => (
+          <span className="hero-line" key={i} aria-hidden="true">
             <span className={i === 1 ? "is-bold" : undefined}>{line}</span>
           </span>
         ))}
       </h1>
 
-      <p className="hero-copy">{HERO.copy}</p>
+      <p className="hero-copy">{text.copy}</p>
 
       <a className="hero-cue" href="#possibility" aria-label="Continue to the next chapter">
-        <span className="mono">Scroll</span>
+        <span className="mono">{text.cue}</span>
         <Star className="star-cue" />
       </a>
     </section>

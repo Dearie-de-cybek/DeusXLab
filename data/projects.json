@@ -1,0 +1,458 @@
+[
+  {
+    "slug": "yuwa-hair-world",
+    "title": "Yuwa Hair World",
+    "client": "Yuwa Hair World, Adelaide",
+    "kind": "Platform",
+    "tags": [
+      "Web",
+      "Mobile",
+      "FinTech",
+      "Backend",
+      "Business systems"
+    ],
+    "industry": "Beauty & Wellness",
+    "tagline": "A braiding studio's website, booking engine, CRM and two phone apps, run as one system.",
+    "overview": "Yuwa Hair World is a hair and beauty studio in Adelaide. DeusX built the website clients book through, the CRM the studio runs from, a customer app, and a staff app. All four share one booking and payment engine.",
+    "layout": "stack",
+    "stack": [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "Framer Motion",
+      "SQLite",
+      "Stripe",
+      "Expo",
+      "React Native",
+      "Resend"
+    ],
+    "palette": {
+      "bg": "#cd1061",
+      "fg": "#fff7f9",
+      "accent": "#ffe283",
+      "accent2": "#fc90bc"
+    },
+    "art": "horizon",
+    "shots": [
+      {
+        "id": "yuwa-hair-world-desktop-1",
+        "src": "/work/yuwa-hair-world/desktop-1.webp",
+        "kind": "desktop",
+        "caption": "Home page",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "yuwa-hair-world-phone-1",
+        "src": "/work/yuwa-hair-world/phone-1.webp",
+        "kind": "phone",
+        "caption": "Home on a phone",
+        "w": 640,
+        "h": 1385
+      },
+      {
+        "id": "yuwa-hair-world-desktop-2",
+        "src": "/work/yuwa-hair-world/desktop-2.webp",
+        "kind": "desktop",
+        "caption": "Lookbook and statement",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "yuwa-hair-world-phone-booking",
+        "src": "/work/yuwa-hair-world/phone-booking.webp",
+        "kind": "phone",
+        "caption": "Booking: choose a service",
+        "w": 640,
+        "h": 1385
+      },
+      {
+        "id": "yuwa-hair-world-booking-desktop",
+        "src": "/work/yuwa-hair-world/booking-desktop.webp",
+        "kind": "desktop",
+        "caption": "Booking on desktop",
+        "w": 1440,
+        "h": 900
+      }
+    ],
+    "links": {},
+    "credit": {
+      "label": "Designed and engineered by DeusX",
+      "confirmed": true
+    },
+    "observed": [
+      "Public website: story, services, lookbook, the app, journal and contact, with a pink editorial design system.",
+      "Three-step online booking: service, date and time, then details and payment.",
+      "Studio CRM at /admin: today, calendar, bookings, clients, payments, team and hours, website and app content, photos and messages.",
+      "Customer phone app (Expo, React Native) that books through the same API, with saved looks, visits and local reminders.",
+      "Staff phone app for the owner and stylists: diary, phone and walk-in bookings, takings, and payment by QR code or link."
+    ],
+    "design": [
+      "One pink system across website and apps: Fraunces for display, League Gothic for shouted headings, rounded colour-coded tiles.",
+      "App designed as photo-rich bento and pin grids inside a fixed frame that always says where you are and what to do next.",
+      "The staff app uses a dark header so staff can tell it apart from the customer app."
+    ],
+    "engineering": [
+      "A time is offered only when a stylist who does that service is working and free.",
+      "Clients pay the booking fee or, if switched on, the full price, through Stripe Checkout.",
+      "Cancellation rules are enforced in code: enough notice refunds everything paid online; later or no-show keeps only the fee. Each booking keeps the fee and rules it was made under.",
+      "Owner and stylist roles are enforced by the server: stylists see their own diary and clients and cannot refund or see takings.",
+      "Studio staff edit words, photos, services, prices and terms in the CRM; changes reach the website at once and the apps the next time they open.",
+      "Uploaded photos are resized and have location data removed. Client details can be erased on request."
+    ],
+    "hasRealVisuals": true,
+    "published": true
+  },
+  {
+    "slug": "tbc-online",
+    "title": "TBC online",
+    "client": "The Beacon Centre",
+    "kind": "Mobile app",
+    "tags": [
+      "Mobile",
+      "FinTech",
+      "Backend"
+    ],
+    "industry": "Faith & Community",
+    "tagline": "A church in your pocket: sermons, live service, devotional, groups and giving.",
+    "overview": "The Beacon Centre's church app. Members watch and listen on demand, join the live service, read the daily devotional, find a group and give, without needing an account. Published on Google Play by DeusX Labs.",
+    "layout": "portrait",
+    "stack": [],
+    "palette": {
+      "bg": "#0b2b27",
+      "fg": "#e6f2ee",
+      "accent": "#2fbfa8",
+      "accent2": "#f2674f"
+    },
+    "art": "wave",
+    "shots": [],
+    "links": {
+      "play": "https://play.google.com/store/apps/details?id=org.thebeaconcentre.app"
+    },
+    "credit": {
+      "label": "Published on Google Play by DeusX Labs",
+      "confirmed": true
+    },
+    "observed": [
+      "On-demand video sermons and audio messages, live service streaming and short clips.",
+      "Daily devotional with a verse and reflection; save content and resume where you left off.",
+      "Community Service Groups: find and join a group, see meeting times.",
+      "Giving by card, with payments verified end to end.",
+      "Guest-first: nothing needs an account. Sign-up is a name, email and a short passcode, no password.",
+      "Text-scaling accessibility support on phones from compact Android to the largest iPhone."
+    ],
+    "design": [
+      "Dark teal and black interface with tagline-led store slides.",
+      "Designed so a visitor can browse, watch and read without ever creating an account."
+    ],
+    "engineering": [
+      "Card payment flow with verification before a gift is recorded.",
+      "Passcode-based sign-in in place of passwords.",
+      "Offline download and playback of messages."
+    ],
+    "hasRealVisuals": false,
+    "published": true
+  },
+  {
+    "slug": "airfree-geospatial",
+    "title": "Airfree Geospatial",
+    "client": "Airfree Geospatial",
+    "kind": "Website + CMS",
+    "tags": [
+      "Web",
+      "Business systems",
+      "Backend"
+    ],
+    "industry": "Geospatial",
+    "tagline": "A geospatial company site, and the CMS the client runs it with.",
+    "overview": "Airfree Geospatial is an Australian geospatial company. The project pairs its public website with a custom CMS, so the client edits pages, services, projects and the newsletter without a developer.",
+    "layout": "landscape",
+    "stack": [],
+    "palette": {
+      "bg": "#0a1630",
+      "fg": "#e9eef8",
+      "accent": "#4a86c0",
+      "accent2": "#e8a44a"
+    },
+    "art": "graticule",
+    "shots": [
+      {
+        "id": "airfree-geospatial-desktop-1",
+        "src": "/work/airfree-geospatial/desktop-1.webp",
+        "kind": "desktop",
+        "caption": "Public site hero",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "airfree-geospatial-phone-1",
+        "src": "/work/airfree-geospatial/phone-1.webp",
+        "kind": "phone",
+        "caption": "On a phone",
+        "w": 640,
+        "h": 1385
+      }
+    ],
+    "links": {
+      "live": "https://airfree-zeta.vercel.app"
+    },
+    "credit": {
+      "label": "Role to be confirmed",
+      "confirmed": false
+    },
+    "observed": [
+      "Public site with hero slider, four-part capability strip (GIS, UAV, SAT, ENV) and photo panels.",
+      "Custom CMS: hero slides, page content, services, projects, enquiries, subscribers, locations, footer, typography.",
+      "Drag-and-drop page builder per page with show/hide toggles.",
+      "Newsletter composer with rich text and a preview-send step.",
+      "Version history, JSON import and export, live device-framed preview beside the editor."
+    ],
+    "design": [
+      "Navy and steel blue, serif display against mono small-caps labels, coordinates as a motif.",
+      "Editor on the left, live laptop and phone preview on the right."
+    ],
+    "engineering": [
+      "Content model editable without a developer, with versioning.",
+      "Subscriber management and email broadcast from the company mailbox."
+    ],
+    "hasRealVisuals": true,
+    "published": true
+  },
+  {
+    "slug": "hebron-hotels",
+    "title": "Hebron Hotels & Suites",
+    "client": "Hebron Hotels & Suites, Owerri",
+    "kind": "Website",
+    "tags": [
+      "Web",
+      "Next.js"
+    ],
+    "industry": "Hospitality",
+    "tagline": "A Next.js hotel site: seven room types, a booking bar and a filtered gallery.",
+    "overview": "A hotel in Owerri, Nigeria, with seven room categories, a booking bar and a filtered gallery, built on Next.js.",
+    "layout": "bleed",
+    "stack": [
+      "Next.js"
+    ],
+    "palette": {
+      "bg": "#0e0b09",
+      "fg": "#f3ece1",
+      "accent": "#e8a24a",
+      "accent2": "#b4562c"
+    },
+    "art": "facade",
+    "shots": [
+      {
+        "id": "hebron-hotels-desktop-1",
+        "src": "/work/hebron-hotels/desktop-1.webp",
+        "kind": "desktop",
+        "caption": "Hero with booking bar",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "hebron-hotels-desktop-2",
+        "src": "/work/hebron-hotels/desktop-2.webp",
+        "kind": "desktop",
+        "caption": "Our story",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "hebron-hotels-phone-1",
+        "src": "/work/hebron-hotels/phone-1.webp",
+        "kind": "phone",
+        "caption": "On a phone",
+        "w": 640,
+        "h": 1385
+      }
+    ],
+    "links": {
+      "live": "https://hebronhotels.com.ng/"
+    },
+    "credit": {
+      "label": "Role to be confirmed",
+      "confirmed": false
+    },
+    "observed": [
+      "Seven room categories from Standard to Presidential Suite, each with size, occupancy and features.",
+      "Booking bar with check-in, check-out and guests; enquire or book.",
+      "Gallery filtered by Rooms, Facilities, Dining, Events and Exterior.",
+      "Events, membership and package sections."
+    ],
+    "design": [
+      "Near-black base, warm amber exterior photography, italic accent words in the headlines."
+    ],
+    "engineering": [
+      "Built on Next.js with optimised images; click-to-call and enquiry paths."
+    ],
+    "hasRealVisuals": true,
+    "published": true
+  },
+  {
+    "slug": "wayfarian",
+    "title": "Wayfarian",
+    "client": "wayfarianteam",
+    "kind": "Mobile app",
+    "tags": [
+      "Mobile"
+    ],
+    "industry": "Travel",
+    "tagline": "A travel diary that maps where you have been.",
+    "overview": "A travel diary app. Travellers keep a journal per trip, attach photos, pin places on a map and keep trip details such as dates, weather and expenses.",
+    "layout": "portrait",
+    "stack": [],
+    "palette": {
+      "bg": "#12213f",
+      "fg": "#f2ede2",
+      "accent": "#f3a21b",
+      "accent2": "#5ea0d6"
+    },
+    "art": "route",
+    "shots": [],
+    "links": {
+      "play": "https://play.google.com/store/apps/details?id=com.wayfarian.wayfarianadventures"
+    },
+    "credit": {
+      "label": "Role to be confirmed",
+      "confirmed": false
+    },
+    "observed": [
+      "Journals per trip with photos, daily entries and personal reflections.",
+      "Automatic or manual location pins mapped across a trip.",
+      "Trip details such as dates, weather and expenses.",
+      "Optional cloud sync across devices."
+    ],
+    "design": [
+      "Gold-and-navy compass mark; map-led screens with a clean, distraction-free layout."
+    ],
+    "engineering": [
+      "Location capture, media attachments and optional cloud sync."
+    ],
+    "hasRealVisuals": false,
+    "published": true
+  },
+  {
+    "slug": "jo-education-consultant",
+    "title": "JO Education Consultant",
+    "client": "JO Education Consultant, Warri",
+    "kind": "Website",
+    "tags": [
+      "Web"
+    ],
+    "industry": "Education",
+    "tagline": "Study-abroad guidance for four countries, organised into one clear site.",
+    "overview": "A study-abroad and migration advisory in Warri, Nigeria. The site guides people to the UK, Australia, Canada and New Zealand and gets them into a consultation.",
+    "layout": "landscape",
+    "stack": [
+      "Static HTML"
+    ],
+    "palette": {
+      "bg": "#0b1f4a",
+      "fg": "#eaf0ff",
+      "accent": "#2f6bff",
+      "accent2": "#f0b34a"
+    },
+    "art": "contour",
+    "shots": [
+      {
+        "id": "jo-education-consultant-desktop-1",
+        "src": "/work/jo-education-consultant/desktop-1.webp",
+        "kind": "desktop",
+        "caption": "Home page",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "jo-education-consultant-phone-1",
+        "src": "/work/jo-education-consultant/phone-1.webp",
+        "kind": "phone",
+        "caption": "On a phone",
+        "w": 640,
+        "h": 1385
+      }
+    ],
+    "links": {
+      "live": "https://joeducationconsultant.com.ng/"
+    },
+    "credit": {
+      "label": "Role to be confirmed",
+      "confirmed": false
+    },
+    "observed": [
+      "Destination pages for the UK, Australia, Canada and New Zealand.",
+      "Eight services including admissions, visa guidance, IELTS preparation and permanent residency.",
+      "Eleven-question FAQ linking to official government sources.",
+      "WhatsApp click-to-chat and a consultation enquiry path."
+    ],
+    "design": [
+      "Deep navy over a dark library photograph; destinations indexed with coordinates."
+    ],
+    "engineering": [
+      "Multi-page static site with skip link, responsive navigation and anchor routing."
+    ],
+    "hasRealVisuals": true,
+    "published": true
+  },
+  {
+    "slug": "paringa-park-view",
+    "title": "Paringa Park View",
+    "client": "Paringa Park View, Adelaide Hills",
+    "kind": "Website",
+    "tags": [
+      "Web"
+    ],
+    "industry": "Agriculture",
+    "tagline": "A sixth-generation dairy farm, with tours and enquiries online.",
+    "overview": "A dairy farm in the Adelaide Hills, farmed since 1846. The site presents the milk, the practice and farm tours, and routes enquiries from the page a visitor came from.",
+    "layout": "bleed",
+    "stack": [
+      "Static HTML"
+    ],
+    "palette": {
+      "bg": "#e4eda0",
+      "fg": "#1b2410",
+      "accent": "#4c7bb0",
+      "accent2": "#a64b2a"
+    },
+    "art": "horizon",
+    "shots": [
+      {
+        "id": "paringa-park-view-desktop-1",
+        "src": "/work/paringa-park-view/desktop-1.webp",
+        "kind": "desktop",
+        "caption": "Home page",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "paringa-park-view-phone-1",
+        "src": "/work/paringa-park-view/phone-1.webp",
+        "kind": "phone",
+        "caption": "On a phone",
+        "w": 640,
+        "h": 1385
+      }
+    ],
+    "links": {
+      "live": "https://paringaviewpark.com.au/"
+    },
+    "credit": {
+      "label": "Role to be confirmed",
+      "confirmed": false
+    },
+    "observed": [
+      "Farm tours, practices, milk process and partner sections.",
+      "Enquiry form that pre-fills the visitor's interest from the page they came from.",
+      "Photo galleries and an announcement ticker."
+    ],
+    "design": [
+      "Light serif display over full-bleed paddock and sky photography; lime-yellow ticker."
+    ],
+    "engineering": [
+      "Static multi-page site with contextual enquiry routing."
+    ],
+    "hasRealVisuals": true,
+    "published": true
+  }
+]

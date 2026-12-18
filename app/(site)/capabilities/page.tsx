@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { capabilities } from "@/lib/content";
-import { getSite } from "@/lib/store";
+import { getContent, getSite } from "@/lib/store";
 import { buildCapabilitiesJsonLd, buildPageMetadata, siteOrigin } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import SetTheme from "@/components/SetTheme";
@@ -24,10 +23,10 @@ export async function generateMetadata(): Promise<Metadata> {
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export default async function CapabilitiesPage() {
-  const site = await getSite();
+  const [site, { capabilities }] = await Promise.all([getSite(), getContent()]);
   return (
     <div className="pg">
-      <JsonLd data={buildCapabilitiesJsonLd(site, siteOrigin(site.seo.url))} />
+      <JsonLd data={buildCapabilitiesJsonLd(site, capabilities, siteOrigin(site.seo.url))} />
       <SetTheme theme="light" label="Capabilities" />
       <header className="pg-head">
         <p className="mono">Capabilities</p>

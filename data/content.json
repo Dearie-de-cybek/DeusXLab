@@ -1,0 +1,178 @@
+{
+  "hero": {
+    "headline": [
+      "Building what",
+      "moves business",
+      "forward."
+    ],
+    "copy": "We design, engineer and integrate digital systems that help ambitious businesses operate, scale and compete.",
+    "cue": "Scroll"
+  },
+  "possibility": {
+    "kicker": "02 / Possibility",
+    "title": "Possibility",
+    "lines": [
+      "Ideas become systems.",
+      "Systems move businesses forward."
+    ],
+    "sub": "Every engagement starts the same way: a rough idea, a real constraint, and a business that has to keep running while it changes."
+  },
+  "creation": {
+    "kicker": "03 / Creation",
+    "title": "What we build"
+  },
+  "method": {
+    "kicker": "06 / Method"
+  },
+  "partnership": {
+    "kicker": "07 / Partnership",
+    "headline": "Let’s build the system.",
+    "aboutLabel": "About"
+  },
+  "statements": [
+    "One team across strategy, design, engineering and integration.",
+    "Technical depth is the point, not a footnote.",
+    "We stay on the system after it ships."
+  ],
+  "capabilities": [
+    {
+      "id": "transformation",
+      "name": "Digital Transformation & Enterprise Systems",
+      "short": "Enterprise systems",
+      "covers": [
+        "Digital transformation",
+        "Business systems",
+        "Custom software",
+        "Systems integration"
+      ],
+      "line": "Re-architecting legacy operations, unifying disconnected tools, and building bespoke operational software around how a business actually runs.",
+      "color": "#022bc5",
+      "ink": "#f4f0e6"
+    },
+    {
+      "id": "ai",
+      "name": "Applied AI, Agents & Intelligent Automation",
+      "short": "Applied AI & automation",
+      "covers": [
+        "AI/ML engineering",
+        "Business automation",
+        "Workflow agents",
+        "RAG/data pipelines"
+      ],
+      "line": "Turning repetitive operations, internal knowledge bases, and decision loops into reliable automated workflows and custom AI systems.",
+      "color": "#44dedc",
+      "ink": "#14110f"
+    },
+    {
+      "id": "creative",
+      "name": "AI-Powered Creative & Ad Production",
+      "short": "Creative & ad production",
+      "covers": [
+        "AI advertisements",
+        "Motion/visual assets",
+        "Campaign generation"
+      ],
+      "line": "High-velocity ad creative, visual campaigns, and automated content pipelines engineered for rapid testing and brand consistency.",
+      "color": "#eeeac5",
+      "ink": "#14110f"
+    },
+    {
+      "id": "robotics",
+      "name": "Robotics, Edge & Embedded Systems",
+      "short": "Robotics & edge",
+      "covers": [
+        "Robotics",
+        "Hardware-software integration",
+        "On-device/edge intelligence"
+      ],
+      "line": "Smart hardware prototypes, sensor-driven automation, and low-latency edge deployments running outside the cloud.",
+      "color": "#fbe254",
+      "ink": "#14110f"
+    },
+    {
+      "id": "infrastructure",
+      "name": "Cloud, Server & Infrastructure Operations",
+      "short": "Cloud & infrastructure",
+      "covers": [
+        "Server management & optimization",
+        "Cloud modernization",
+        "Linux/VPS environments",
+        "Cost/throughput tuning"
+      ],
+      "line": "Hardening, tuning, and running resilient cloud and bare-metal/VPS environments for high uptime, speed, and predictable spend.",
+      "color": "#f9b11f",
+      "ink": "#14110f"
+    },
+    {
+      "id": "compute",
+      "name": "High-Performance & Low-Level Compute Optimization",
+      "short": "Compute optimization",
+      "covers": [
+        "Kernel/HPC optimization",
+        "Custom GPU/CPU dispatch",
+        "Quantization/runtime acceleration"
+      ],
+      "line": "Squeezing maximum throughput and lower latency out of compute hardware when standard off-the-shelf setups hit a wall.",
+      "color": "#f22a1b",
+      "ink": "#14110f"
+    },
+    {
+      "id": "fintech",
+      "name": "FinTech & Transaction Architecture",
+      "short": "FinTech architecture",
+      "covers": [
+        "FinTech development",
+        "Payment/ledger flows",
+        "High-integrity financial systems"
+      ],
+      "line": "Building dependable financial products, automated settlement/routing logic, and fault-tolerant transaction pipelines.",
+      "color": "#e62091",
+      "ink": "#14110f"
+    },
+    {
+      "id": "advisory",
+      "name": "Technical Advisory, Security & Architecture Audits",
+      "short": "Advisory & audits",
+      "covers": [
+        "Fractional CTO",
+        "Technology audits",
+        "Cybersecurity"
+      ],
+      "line": "Executive-level architecture direction, code/infrastructure risk reviews, security hardening, and roadmap alignment without hiring full-time leadership yet.",
+      "color": "#e955c3",
+      "ink": "#14110f"
+    }
+  ],
+  "stages": [
+    {
+      "n": "01",
+      "name": "Understand",
+      "line": "Listen first. Map the business, the people, and what actually has to change."
+    },
+    {
+      "n": "02",
+      "name": "Architect",
+      "line": "Decide the structure before any screen: data, boundaries, risks."
+    },
+    {
+      "n": "03",
+      "name": "Design",
+      "line": "Give the structure a face people can use without instructions."
+    },
+    {
+      "n": "04",
+      "name": "Engineer",
+      "line": "Build in layers that can be tested, replaced and reasoned about."
+    },
+    {
+      "n": "05",
+      "name": "Integrate",
+      "line": "Connect it to the systems, payments and people it has to work with."
+    },
+    {
+      "n": "06",
+      "name": "Evolve",
+      "line": "Measure, learn and keep the system moving after launch."
+    }
+  ]
+}

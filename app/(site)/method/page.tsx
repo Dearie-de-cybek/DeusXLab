@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { method } from "@/lib/content";
-import { getSite } from "@/lib/store";
+import { getContent, getSite } from "@/lib/store";
 import { buildMethodJsonLd, buildPageMetadata, siteOrigin } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import ChapterDriver from "@/components/chapters/ChapterDriver";
@@ -19,10 +18,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function MethodPage() {
-  const site = await getSite();
+  const [site, { stages }] = await Promise.all([getSite(), getContent()]);
   return (
     <>
-      <JsonLd data={buildMethodJsonLd(site, siteOrigin(site.seo.url))} />
+      <JsonLd data={buildMethodJsonLd(site, stages, siteOrigin(site.seo.url))} />
       <ChapterDriver />
       <header className="pg-head pg-head-open" data-chapter="method">
         <p className="mono">Method</p>
@@ -36,11 +35,11 @@ export default async function MethodPage() {
         <p className="pg-lead">Six stages. Scroll to watch one object pass through all of them.</p>
       </header>
 
-      <Method kicker="The six stages" />
+      <Method kicker="The six stages" stages={stages} />
 
       <div className="pg pg-after">
         <ol className="pg-stages">
-          {method.map((m) => (
+          {stages.map((m) => (
             <li key={m.n}>
               <span className="mono">{m.n}</span>
               <h2>{m.name}</h2>

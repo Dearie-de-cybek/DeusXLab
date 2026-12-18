@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { getSite } from "@/lib/store";
-import { STATEMENTS } from "@/lib/site";
+import { getContent, getSite } from "@/lib/store";
 import { buildCareersJsonLd, buildPageMetadata, siteOrigin } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import SetTheme from "@/components/SetTheme";
@@ -17,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CareersPage() {
-  const site = await getSite();
+  const [site, { statements }] = await Promise.all([getSite(), getContent()]);
   const { careers, identity } = site;
   const email = careers.email || identity.contactEmail || process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
   const roles = careers.roles.filter((r) => r.visible && r.title);
@@ -25,7 +24,7 @@ export default async function CareersPage() {
 
   return (
     <div className="pg">
-      <JsonLd data={buildCareersJsonLd(site, siteOrigin(site.seo.url))} />
+      <JsonLd data={buildCareersJsonLd(site, statements, siteOrigin(site.seo.url))} />
       <SetTheme theme="light" label="Careers" />
       <header className="pg-head">
         <p className="mono">Careers</p>
@@ -44,7 +43,7 @@ export default async function CareersPage() {
           How we work
         </h2>
         <ul className="ca-how">
-          {STATEMENTS.map((s) => (
+          {statements.map((s) => (
             <li key={s}>{s}</li>
           ))}
         </ul>
