@@ -43,7 +43,7 @@ describe("enquiry email", () => {
       return Response.json({});
     }) as typeof fetch;
     expect(await sendEnquiry(e, mail, fetcher)).toBe(true);
-    expect(body.from).toContain("@send.deusxlab.com");
+    expect(body.from).toContain("<enquiries@deusxlab.com>");
     expect(body.reply_to).toBe("ada@example.com");
     expect(body.subject).not.toMatch(/[\r\n]/);
     expect(body).not.toHaveProperty("html");

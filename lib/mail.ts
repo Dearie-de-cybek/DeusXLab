@@ -1,7 +1,8 @@
 /** Sends a contact enquiry through Resend. Server only. */
 import type { Enquiry } from "./schema";
 
-const FROM = "DeusX Lab <enquiries@send.deusxlab.com>";
+// Resend accepts a sender only on the verified domain; `send.` is just its bounce subdomain.
+const FROM = "DeusX Lab <enquiries@deusxlab.com>";
 
 export async function sendEnquiry(e: Enquiry, env: Record<string, string | undefined> = process.env, fetcher: typeof fetch = fetch): Promise<boolean> {
   const key = env.RESEND_API_KEY;
