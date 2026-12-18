@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkPassword, endSession, requireAdmin, startSession, adminConfigured } from "@/lib/auth";
+import { normalizeSiteUrl } from "@/lib/seo";
 import { getAllProjects, getEnquiries, saveEnquiries, saveProjects, saveSite } from "@/lib/store";
 import type { ProjectRecord, SiteSettings } from "@/lib/schema";
 
@@ -21,6 +22,11 @@ const color = (v: unknown, fb: string) => (/^#[0-9a-f]{6}$/i.test(String(v)) ? S
 
 function revalidateSite() {
   revalidatePath("/", "layout");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/robots.txt");
+  revalidatePath("/llms.txt");
+  revalidatePath("/llms-full.txt");
+  revalidatePath("/manifest.webmanifest");
 }
 
 export async function login(_: { error?: string } | undefined, fd: FormData) {
@@ -55,7 +61,7 @@ export async function saveSiteAction(input: SiteSettings): Promise<Result> {
       location: str(s.identity.location, 120),
     },
     seo: {
-      url: str(s.seo.url, 200).replace(/\/+$/, ""),
+      url: normalizeSiteUrl(str(s.seo.url, 200)),
       titleTemplate: str(s.seo.titleTemplate, 120) || "%s",
       defaultTitle: str(s.seo.defaultTitle, 120),
       description: str(s.seo.description, 320),

@@ -1,18 +1,28 @@
 import type { Metadata } from "next";
 import { getSite } from "@/lib/store";
+import { buildContactJsonLd, buildPageMetadata, siteOrigin } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
 import SetTheme from "@/components/SetTheme";
 import ContactStudio from "@/components/contact/ContactStudio";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Tell DeusX Lab what you need help with and start a project.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+  return buildPageMetadata({
+    site,
+    pathname: "/contact",
+    title: "Contact",
+    socialTitle: `Contact / ${site.identity.name}`,
+    description: "Start a project with DeusX Lab — tell us what system you need to design, engineer or integrate.",
+  });
+}
 
 export default async function ContactPage() {
-  const { identity } = await getSite();
+  const site = await getSite();
+  const { identity } = site;
   const email = identity.contactEmail || process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
   return (
     <div className="pg ct">
+      <JsonLd data={buildContactJsonLd(site, siteOrigin(site.seo.url))} />
       <SetTheme theme="light" label="Contact" />
       <ContactStudio
         email={email}

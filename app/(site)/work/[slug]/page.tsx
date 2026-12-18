@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProjectBySlug, getProjects, getSite } from "@/lib/store";
-import { ldJson, siteOrigin } from "@/lib/seo";
+import { buildPageMetadata, buildProjectJsonLd, siteOrigin } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
 import Composition from "@/components/work/Device";
 import Gallery from "@/components/work/Gallery";
 import Reveal from "@/components/work/Reveal";
@@ -13,19 +14,28 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const p = await getProjectBySlug((await params).slug);
+  const [p, site] = await Promise.all([getProjectBySlug((await params).slug), getSite()]);
   if (!p) return {};
-  const title = p.seo.title || p.title;
-  const description = p.seo.description || p.tagline;
-  const { identity, seo } = await getSite();
-  const image = p.seo.ogImage || p.shots[0]?.src || (siteOrigin(seo.url) ? "/brand/og.jpg" : "");
-  return {
+  const title = p.seo.title || `${p.title} — ${p.kind} Case Study`;
+  const socialTitle = `${p.seo.title || p.title} / ${site.identity.name}`;
+  const description = p.seo.description || p.overview || p.tagline;
+  const firstShot = p.shots[0];
+  const image = p.seo.ogImage
+    ? { url: p.seo.ogImage, alt: p.title }
+    : firstShot
+      ? { url: firstShot.src, width: firstShot.w, height: firstShot.h, alt: `${p.title} — ${firstShot.caption || p.kind}` }
+      : { url: `/api/og/work/${p.slug}`, width: 1200, height: 630, alt: `${p.title} — ${p.tagline}` };
+
+  return buildPageMetadata({
+    site,
+    pathname: `/work/${p.slug}`,
     title,
+    socialTitle,
     description,
-    // A page-level openGraph replaces the layout's whole block, so the shared fields are repeated here.
-    openGraph: { siteName: identity.name, type: "website", locale: "en", title, description, ...(image ? { images: [image] } : {}) },
-    twitter: { card: image ? "summary_large_image" : "summary", title, description, ...(image ? { images: [image] } : {}) },
-  };
+    image,
+    type: "article",
+    tags: [...p.tags, p.industry].filter(Boolean),
+  });
 }
 
 const isLight = (hex: string) => {
@@ -55,31 +65,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
   const [p, projects, site] = await Promise.all([getProjectBySlug(slug), getProjects(), getSite()]);
   if (!p) notFound();
   const origin = siteOrigin(site.seo.url);
-  const shot = p.seo.ogImage || p.shots[0]?.src;
-  const ld = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "CreativeWork",
-        name: p.title,
-        headline: p.tagline,
-        description: p.seo.description || p.overview || p.tagline,
-        url: origin ? `${origin}/work/${p.slug}` : undefined,
-        image: shot ? (/^https?:\/\//.test(shot) ? shot : origin ? `${origin}${shot}` : undefined) : undefined,
-        keywords: p.tags.length ? p.tags.join(", ") : undefined,
-        sameAs: [p.links.live, p.links.play].filter(Boolean),
-        creator: { "@type": "Organization", name: site.identity.name, url: origin },
-      },
-      origin && {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
-          { "@type": "ListItem", position: 2, name: "Work", item: `${origin}/work` },
-          { "@type": "ListItem", position: 3, name: p.title, item: `${origin}/work/${p.slug}` },
-        ],
-      },
-    ].filter(Boolean),
-  };
+  const ld = buildProjectJsonLd(site, p, origin);
   const i = projects.findIndex((x) => x.slug === p.slug);
   const next = projects[(i + 1) % projects.length];
   const c = p.palette;
@@ -90,7 +76,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
   return (
     <article className="cs" style={{ "--bg": c.bg, "--fg": c.fg, "--ac": c.accent, "--ac2": c.accent2 } as React.CSSProperties}>
       <SetTheme theme={isLight(c.bg) ? "light" : "dark"} label={p.industry || p.kind} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
+      <JsonLd data={ld} />
 
       <header className="cs-hero">
         <div className="cs-hero-copy">

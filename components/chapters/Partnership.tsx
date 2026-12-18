@@ -36,7 +36,7 @@ export default function Partnership({ email: CONTACT_EMAIL }: { email: string })
         <div className="pt-open-stick">
           <div className="pt-open-copy">
             <p className="mono">07 / Partnership</p>
-            <p className="pt-big">Let&rsquo;s build the system.</p>
+            <h2 className="pt-big">Let&rsquo;s build the system.</h2>
           </div>
           <svg className="pt-ink" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>

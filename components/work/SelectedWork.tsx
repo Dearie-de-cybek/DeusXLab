@@ -20,7 +20,7 @@ export default function SelectedWork({ projects, archive = false }: { projects: 
         <Reveal>
           <p className="mono">04 / Selected work</p>
         </Reveal>
-        <Reveal as="h2" id="sw-h" className="sw-h" delay={80}>
+        <Reveal as={archive ? "h1" : "h2"} id="sw-h" className="sw-h" delay={80}>
           <span className="mask">
             <span>Engineered for</span>
           </span>

@@ -1141,6 +1141,9 @@ html.anim .brand-lab {
   gap: 18px;
   align-content: center;
 }
+.mt-stage:not([hidden]) {
+  display: contents;
+}
 .mt-n {
   display: none;
 }
