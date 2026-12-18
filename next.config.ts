@@ -4,7 +4,7 @@ const config: NextConfig = {
   reactStrictMode: true,
   images: { formats: ["image/avif", "image/webp"] },
   // Server routes read these at run time, so they must ship with the functions.
-  outputFileTracingIncludes: { "/**": ["./data/*.json"], "/uploads/[name]": ["./data/uploads/**"] },
+  outputFileTracingIncludes: { "/**": ["./data/*.json"], "/uploads/\\[name\\]": ["./data/uploads/**"] },
   async rewrites() {
     return [
       { source: "/.well-known/llms.txt", destination: "/llms.txt" },
