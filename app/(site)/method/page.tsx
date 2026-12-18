@@ -1,17 +1,28 @@
 import type { Metadata } from "next";
 import { method } from "@/lib/content";
+import { getSite } from "@/lib/store";
+import { buildMethodJsonLd, buildPageMetadata, siteOrigin } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
 import ChapterDriver from "@/components/chapters/ChapterDriver";
 import Method from "@/components/chapters/Method";
 import { TLink } from "@/components/PageTransition";
 
-export const metadata: Metadata = {
-  title: "Method",
-  description: "Understand, architect, design, engineer, integrate, evolve: how DeusX Lab takes a system from first conversation to live and improving.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+  return buildPageMetadata({
+    site,
+    pathname: "/method",
+    title: "Method",
+    socialTitle: `Method / ${site.identity.name}`,
+    description: "Understand, architect, design, engineer, integrate, evolve: how DeusX Lab takes a system from first conversation to live and improving.",
+  });
+}
 
-export default function MethodPage() {
+export default async function MethodPage() {
+  const site = await getSite();
   return (
     <>
+      <JsonLd data={buildMethodJsonLd(site, siteOrigin(site.seo.url))} />
       <ChapterDriver />
       <header className="pg-head pg-head-open" data-chapter="method">
         <p className="mono">Method</p>

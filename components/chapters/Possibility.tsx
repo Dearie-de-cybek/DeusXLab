@@ -43,6 +43,7 @@ export default function Possibility() {
     <section ref={root} className="poss" data-chapter="possibility" id="possibility">
       <div className="poss-panel">
         <p className="mono poss-kicker">02 / Possibility</p>
+        <h2 className="sr-only">Possibility</h2>
         {WORDS.map((line, i) => (
           <p className="poss-line" key={i}>
             {line.map((w) => {

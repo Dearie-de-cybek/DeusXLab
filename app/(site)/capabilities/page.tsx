@@ -1,19 +1,33 @@
 import type { Metadata } from "next";
 import { capabilities } from "@/lib/content";
+import { getSite } from "@/lib/store";
+import { buildCapabilitiesJsonLd, buildPageMetadata, siteOrigin } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
 import SetTheme from "@/components/SetTheme";
 import DotFigure from "@/components/DotFigure";
 import { TLink } from "@/components/PageTransition";
 
-export const metadata: Metadata = {
-  title: "Capabilities",
-  description: "Enterprise systems, applied AI, creative production, robotics and edge, infrastructure, compute optimization, FinTech and technical advisory.",
-};
+const DESCRIPTION =
+  "Enterprise systems, applied AI, creative production, robotics and edge, infrastructure, compute optimization, FinTech and technical advisory.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+  return buildPageMetadata({
+    site,
+    pathname: "/capabilities",
+    title: "Capabilities",
+    socialTitle: `Capabilities / ${site.identity.name}`,
+    description: DESCRIPTION,
+  });
+}
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export default function CapabilitiesPage() {
+export default async function CapabilitiesPage() {
+  const site = await getSite();
   return (
     <div className="pg">
+      <JsonLd data={buildCapabilitiesJsonLd(site, siteOrigin(site.seo.url))} />
       <SetTheme theme="light" label="Capabilities" />
       <header className="pg-head">
         <p className="mono">Capabilities</p>

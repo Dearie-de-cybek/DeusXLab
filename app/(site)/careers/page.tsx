@@ -1,21 +1,31 @@
 import type { Metadata } from "next";
 import { getSite } from "@/lib/store";
 import { STATEMENTS } from "@/lib/site";
+import { buildCareersJsonLd, buildPageMetadata, siteOrigin } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
 import SetTheme from "@/components/SetTheme";
 
-export const metadata: Metadata = {
-  title: "Careers",
-  description: "Open roles at DeusX Lab, and how to introduce yourself.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+  return buildPageMetadata({
+    site,
+    pathname: "/careers",
+    title: "Careers",
+    socialTitle: `Careers / ${site.identity.name}`,
+    description: "Open engineering, design and systems roles at DeusX Lab, and how to introduce yourself.",
+  });
+}
 
 export default async function CareersPage() {
-  const { careers, identity } = await getSite();
+  const site = await getSite();
+  const { careers, identity } = site;
   const email = careers.email || identity.contactEmail || process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
   const roles = careers.roles.filter((r) => r.visible && r.title);
   const apply = (subject: string) => `mailto:${email}?subject=${encodeURIComponent(subject)}`;
 
   return (
     <div className="pg">
+      <JsonLd data={buildCareersJsonLd(site, siteOrigin(site.seo.url))} />
       <SetTheme theme="light" label="Careers" />
       <header className="pg-head">
         <p className="mono">Careers</p>

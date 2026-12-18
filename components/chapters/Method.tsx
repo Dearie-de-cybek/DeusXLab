@@ -91,13 +91,17 @@ export default function Method({ kicker = "06 / Method" }: { kicker?: string }) 
       <div className="mt-inner">
         <div className="mt-copy">
           <p className="mono">{kicker}</p>
-          <p className="mt-n" aria-hidden="true">
-            {m.n}
-          </p>
-          <h2 className="mt-name">{m.name}</h2>
-          <p className="mt-line" aria-live="polite">
-            {m.line}
-          </p>
+          {method.map((x, i) => (
+            <div key={x.n} className="mt-stage" hidden={i !== active}>
+              <p className="mt-n" aria-hidden="true">
+                {x.n}
+              </p>
+              <h2 className="mt-name">{x.name}</h2>
+              <p className="mt-line" aria-live={i === active ? "polite" : undefined}>
+                {x.line}
+              </p>
+            </div>
+          ))}
           <ol className="mt-steps" aria-label="Stages">
             {method.map((x, i) => (
               <li key={x.n} data-on={i === active} data-past={i < active}>
