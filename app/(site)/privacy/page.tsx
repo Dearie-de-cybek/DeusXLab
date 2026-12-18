@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Every statement here describes the code: lib/mail.ts, contact/actions.ts and lib/analytics*.ts. Change them together. */
 export default async function PrivacyPage() {
   const { identity } = await getSite();
-  const email = identity.contactEmail;
+  const email = identity.contactEmail || process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
 
   return (
     <div className="pg">
@@ -52,7 +52,7 @@ export default async function PrivacyPage() {
           reply goes to the address you gave. The website does not keep its own copy. The email stays with us and in the records of the email services that
           carry it.
         </p>
-        <p>To limit spam, your IP address is held for a short time in the server&rsquo;s memory to count recent messages. It is not added to the enquiry.</p>
+        <p>To limit spam, your IP address is held temporarily in the server&rsquo;s memory to count recent messages. It is not added to the enquiry.</p>
 
         <h2>Analytics and error reports</h2>
         <p>We use PostHog, hosted in the United States, to see how the site is used and to find faults. PostHog processes this data for us:</p>
