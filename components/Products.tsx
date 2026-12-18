@@ -4,6 +4,8 @@ import type { Product } from "@/lib/schema";
 export default function Products({ products, page = false }: { products: Product[]; page?: boolean }) {
   const list = products.filter((p) => p.visible && p.name);
   const Title = page ? "h1" : "h2";
+  // Nothing to show yet: leave the home page without the chapter.
+  if (list.length === 0 && !page) return null;
   return (
     <section className={`pr${page ? " pr-page" : ""}`} id="products" data-chapter={page ? undefined : "products"} aria-labelledby="pr-h">
       <header className="pr-head">
@@ -18,7 +20,7 @@ export default function Products({ products, page = false }: { products: Product
       </header>
 
       {list.length === 0 ? (
-        <p className="cs-pending mono">Pending: product names and descriptions.</p>
+        <p className="cs-pending mono">Our products will be listed here.</p>
       ) : (
         <ol className="pr-list">
           {list.map((p, i) => (

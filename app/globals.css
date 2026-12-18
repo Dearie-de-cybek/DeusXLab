@@ -1368,9 +1368,6 @@ html.anim .brand-lab {
   opacity: 0.4;
   cursor: not-allowed;
 }
-.pt-warn {
-  color: var(--red);
-}
 .cs-prose {
   opacity: 1;
   max-width: 56ch;

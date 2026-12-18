@@ -124,7 +124,7 @@ export default function SiteEditor({ initial, mode }: { initial: SiteSettings; m
             items={doc.products}
             onChange={(products) => set("products", products)}
             addLabel="Add product"
-            empty="No products yet. The site shows a pending notice until you add one."
+            empty="No products yet. The home page hides this section until you add one."
             make={() => ({ id: uid(), name: "", line: "", description: "", url: "", visible: true })}
             render={(x, p) => (
               <div className="ad-col">
