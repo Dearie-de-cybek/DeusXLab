@@ -1,10 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP, MOTION, REDUCED } from "@/lib/gsap";
-import { capabilities } from "@/lib/content";
+import type { SiteContent } from "@/lib/content";
 import DotFigure from "../DotFigure";
 
-const N = capabilities.length;
 const pad = (n: number) => String(n).padStart(2, "0");
 /** Header text is light only on the deep cobalt; every other stop takes ink. */
 const toneOf = (i: number) => (i === 0 ? "dark" : "light");
@@ -14,7 +13,8 @@ const toneOf = (i: number) => (i === 0 ? "dark" : "light");
  * One spectrum, eight disciplines. Pinned: each capability floods the screen with its own stop of the logo's
  * colours, opening from its segment of the rail, and one body of dots re-forms into its figure.
  */
-export default function Creation() {
+export default function Creation({ text, capabilities }: { text: SiteContent["creation"]; capabilities: SiteContent["capabilities"] }) {
+  const N = capabilities.length;
   const root = useRef<HTMLElement>(null);
   const pin = useRef<ScrollTrigger | null>(null);
   const [active, setActive] = useState(0);
@@ -70,13 +70,13 @@ export default function Creation() {
   return (
     <section ref={root} className="cr" data-chapter="creation" data-tone={toneOf(active)} id="creation" aria-labelledby="cr-h">
       <h2 id="cr-h" className="sr-only">
-        What we build
+        {text.title}
       </h2>
 
       {capabilities.map((c, i) => (
         <article key={c.id} className="cr-slide" data-on={i <= active} data-cur={i === active} style={{ "--c": c.color, "--t": c.ink, "--ox": `${((i + 0.5) / N) * 100}%` } as React.CSSProperties}>
           <p className="mono cr-kicker">
-            <span>03 / Creation</span>
+            <span>{text.kicker}</span>
             <span aria-hidden="true">
               {pad(i + 1)} / {pad(N)}
             </span>

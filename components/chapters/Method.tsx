@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { gsap, useGSAP, MOTION, REDUCED } from "@/lib/gsap";
-import { method } from "@/lib/content";
+import type { Stage } from "@/lib/content";
 import { STAR_PATH } from "../Star";
 
 const N = 36;
@@ -34,7 +34,7 @@ const STAGES: St[] = [
  * One object evolves through six states: scattered points -> structure -> surfaces -> layers -> connections -> loop.
  * Pinned and scrubbed on every viewport (sticky pin works with native touch scrolling).
  */
-export default function Method({ kicker = "06 / Method" }: { kicker?: string }) {
+export default function Method({ kicker, stages }: { kicker: string; stages: Stage[] }) {
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
 
@@ -84,14 +84,14 @@ export default function Method({ kicker = "06 / Method" }: { kicker?: string }) 
     { scope: root },
   );
 
-  const m = method[active];
+  const m = stages[active];
 
   return (
     <section ref={root} className="mt" data-chapter="method" id="method">
       <div className="mt-inner">
         <div className="mt-copy">
           <p className="mono">{kicker}</p>
-          {method.map((x, i) => (
+          {stages.map((x, i) => (
             <div key={x.n} className="mt-stage" hidden={i !== active}>
               <p className="mt-n" aria-hidden="true">
                 {x.n}
@@ -103,7 +103,7 @@ export default function Method({ kicker = "06 / Method" }: { kicker?: string }) 
             </div>
           ))}
           <ol className="mt-steps" aria-label="Stages">
-            {method.map((x, i) => (
+            {stages.map((x, i) => (
               <li key={x.n} data-on={i === active} data-past={i < active}>
                 {x.name}
               </li>

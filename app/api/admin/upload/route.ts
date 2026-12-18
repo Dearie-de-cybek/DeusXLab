@@ -1,11 +1,11 @@
-import { promises as fs } from "node:fs";
-import path from "node:path";
 import { randomBytes } from "node:crypto";
-import { isAdmin } from "@/lib/auth";
+import { currentAdmin } from "@/lib/auth";
+import { saveUpload } from "@/lib/store";
 
 export const runtime = "nodejs";
 
-const MAX = 8 * 1024 * 1024;
+// Vercel caps a request body at 4.5 MB.
+const MAX = 4 * 1024 * 1024;
 /** SVG is excluded on purpose: it can carry scripts. */
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif", "image/gif": "gif" };
 
@@ -20,17 +20,21 @@ function sniff(b: Buffer) {
 }
 
 export async function POST(req: Request) {
-  if (!(await isAdmin())) return Response.json({ error: "Not signed in." }, { status: 401 });
+  const by = await currentAdmin();
+  if (!by) return Response.json({ error: "Not signed in." }, { status: 401 });
   const file = (await req.formData()).get("file");
   if (!(file instanceof File)) return Response.json({ error: "No file." }, { status: 400 });
-  if (file.size > MAX) return Response.json({ error: "Max 8 MB." }, { status: 413 });
+  if (file.size > MAX) return Response.json({ error: "Max 4 MB." }, { status: 413 });
   const buf = Buffer.from(await file.arrayBuffer());
   const type = sniff(buf);
   if (!type || !TYPES[type]) return Response.json({ error: "Use JPG, PNG, WebP, AVIF or GIF." }, { status: 415 });
   const base = file.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "image";
   const name = `${base}-${randomBytes(3).toString("hex")}.${TYPES[type]}`;
-  const dir = path.join(process.cwd(), "data", "uploads");
-  await fs.mkdir(dir, { recursive: true });
-  await fs.writeFile(path.join(dir, name), buf);
+  try {
+    await saveUpload(name, buf, by);
+  } catch (e) {
+    console.error(e);
+    return Response.json({ error: "Could not save the image." }, { status: 502 });
+  }
   return Response.json({ url: `/uploads/${name}` });
 }

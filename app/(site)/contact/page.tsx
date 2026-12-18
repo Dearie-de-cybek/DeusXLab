@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getSite } from "@/lib/store";
+import { getContent, getSite } from "@/lib/store";
 import { buildContactJsonLd, buildPageMetadata, siteOrigin } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import SetTheme from "@/components/SetTheme";
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const site = await getSite();
+  const [site, { capabilities }] = await Promise.all([getSite(), getContent()]);
   const { identity } = site;
   const email = identity.contactEmail || process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
   return (
@@ -25,6 +25,7 @@ export default async function ContactPage() {
       <JsonLd data={buildContactJsonLd(site, siteOrigin(site.seo.url))} />
       <SetTheme theme="light" label="Contact" />
       <ContactStudio
+        capabilities={capabilities}
         email={email}
         intro={
         <header className="pg-head">

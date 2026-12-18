@@ -1,59 +1,60 @@
-/** Single-admin auth. Password from ADMIN_PASSWORD; session is an HMAC-signed, expiring, httpOnly cookie. Server only. */
-import { createHmac, timingSafeEqual } from "node:crypto";
+/** Admin auth: GitHub sign-in limited to ADMIN_GITHUB_ALLOWLIST; session is a signed, expiring, httpOnly cookie. Server only. */
+import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { SESSION_TTL_MS, authConfig, createSession, githubLogin, readSession, safeEqual } from "./session";
 
 const COOKIE = "dx_admin";
-const TTL_MS = 1000 * 60 * 60 * 12;
+const STATE = "dx_oauth_state";
+const cookieOptions = () => ({ httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production" });
 
-const secret = () => process.env.ADMIN_SECRET || process.env.ADMIN_PASSWORD || "";
-const sign = (v: string) => createHmac("sha256", secret()).update(v).digest("hex");
-
-function safeEq(a: string, b: string) {
-  const x = createHmac("sha256", "cmp").update(a).digest();
-  const y = createHmac("sha256", "cmp").update(b).digest();
-  return timingSafeEqual(x, y);
-}
-
-/** Admin is OFF unless ADMIN_ENABLED=1. Public site must not expose a shared-password panel by default. */
+/** Admin is OFF unless ADMIN_ENABLED=1. */
 export const adminEnabled = () => process.env.ADMIN_ENABLED === "1";
 
-export const adminConfigured = () => adminEnabled() && Boolean(process.env.ADMIN_PASSWORD);
+export const adminConfigured = () => authConfig(process.env) !== null;
 
-export function checkPassword(input: string) {
-  if (!adminEnabled()) return false;
-  const pw = process.env.ADMIN_PASSWORD;
-  return Boolean(pw) && safeEq(input, pw as string);
+/** Returns the GitHub page to send the visitor to, or null when sign-in is not set up. */
+export async function beginSignIn(): Promise<string | null> {
+  const config = authConfig(process.env);
+  if (!config) return null;
+  const state = randomBytes(24).toString("base64url");
+  (await cookies()).set(STATE, state, { ...cookieOptions(), path: "/api/admin/auth", maxAge: 600 });
+  // No redirect_uri: GitHub uses the callback URL registered on the OAuth app.
+  return `https://github.com/login/oauth/authorize?${new URLSearchParams({ client_id: config.clientId, state, allow_signup: "false" })}`;
 }
 
-export async function startSession() {
-  const exp = String(Date.now() + TTL_MS);
-  (await cookies()).set(COOKIE, `${exp}.${sign(exp)}`, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: TTL_MS / 1000,
-  });
+export async function finishSignIn(code: string | null, state: string | null): Promise<boolean> {
+  const config = authConfig(process.env);
+  const jar = await cookies();
+  const expected = jar.get(STATE)?.value;
+  jar.delete({ name: STATE, path: "/api/admin/auth" });
+  if (!config || !code || !state || !expected || !safeEqual(state, expected)) return false;
+  const login = await githubLogin(code, config).catch(() => null);
+  if (!login) return false;
+  jar.set(COOKIE, createSession(login, config), { ...cookieOptions(), path: "/", maxAge: SESSION_TTL_MS / 1000 });
+  return true;
 }
 
 export async function endSession() {
   (await cookies()).delete(COOKIE);
 }
 
-export async function isAdmin() {
-  if (!adminEnabled() || !secret()) return false;
-  const raw = (await cookies()).get(COOKIE)?.value;
-  if (!raw) return false;
-  const [exp, sig] = raw.split(".");
-  if (!exp || !sig || !safeEq(sig, sign(exp))) return false;
-  return Number(exp) > Date.now();
+/** The signed-in GitHub login, or null. */
+export async function currentAdmin(): Promise<string | null> {
+  const config = authConfig(process.env);
+  return config ? readSession((await cookies()).get(COOKIE)?.value, config) : null;
 }
 
-/** Call at the top of every admin page and every server action. */
-export async function requireAdmin() {
+export async function isAdmin() {
+  return (await currentAdmin()) !== null;
+}
+
+/** Call at the top of every admin page and every server action. Returns the login. */
+export async function requireAdmin(): Promise<string> {
   // Always per request: when ADMIN_ENABLED is unset at build time no cookie is read, and the page would be baked in as a redirect.
   await connection();
-  if (!(await isAdmin())) redirect("/admin/login");
+  const login = await currentAdmin();
+  if (!login) redirect("/admin/login");
+  return login;
 }

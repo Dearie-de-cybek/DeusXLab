@@ -2,18 +2,14 @@
 import { useRef } from "react";
 import { gsap, useGSAP, MOTION, REDUCED } from "@/lib/gsap";
 import { field } from "@/lib/field";
-
-const WORDS = [
-  ["Ideas", "become", "systems."],
-  ["Systems", "move", "businesses", "forward."],
-];
+import type { SiteContent } from "@/lib/content";
 
 /**
  * Chapter 2 - Possibility.
  * An ink panel opens like an aperture over the field (clip-path, scrubbed). The key words are windows onto
  * different parts of the spectrum. The panel closes again onto the warm field of the next chapter.
  */
-export default function Possibility() {
+export default function Possibility({ text }: { text: SiteContent["possibility"] }) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -42,15 +38,15 @@ export default function Possibility() {
   return (
     <section ref={root} className="poss" data-chapter="possibility" id="possibility">
       <div className="poss-panel">
-        <p className="mono poss-kicker">02 / Possibility</p>
-        <h2 className="sr-only">Possibility</h2>
-        {WORDS.map((line, i) => (
+        <p className="mono poss-kicker">{text.kicker}</p>
+        <h2 className="sr-only">{text.title}</h2>
+        {text.lines.map((line, i) => (
           <p className="poss-line" key={i}>
-            {line.map((w) => {
+            {line.split(/\s+/).filter(Boolean).map((w) => {
               const idx = n++;
               return (
                 <span
-                  key={w}
+                  key={idx}
                   className="poss-word"
                   data-t={w}
                   style={{ "--o": `${(idx * 37) % 100}%`, "--p": 0 } as React.CSSProperties}
@@ -61,9 +57,7 @@ export default function Possibility() {
             })}
           </p>
         ))}
-        <p className="poss-sub">
-          Every engagement starts the same way: a rough idea, a real constraint, and a business that has to keep running while it changes.
-        </p>
+        <p className="poss-sub">{text.sub}</p>
       </div>
     </section>
   );

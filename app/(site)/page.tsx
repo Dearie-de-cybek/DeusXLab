@@ -7,7 +7,7 @@ import SelectedWork from "@/components/work/SelectedWork";
 import Products from "@/components/Products";
 import Method from "@/components/chapters/Method";
 import Partnership from "@/components/chapters/Partnership";
-import { getProjects, getSite } from "@/lib/store";
+import { getContent, getProjects, getSite } from "@/lib/store";
 import { buildPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,18 +34,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [projects, site] = await Promise.all([getProjects(), getSite()]);
+  const [projects, site, content] = await Promise.all([getProjects(), getSite(), getContent()]);
   const email = site.identity.contactEmail || process.env.NEXT_PUBLIC_CONTACT_EMAIL || "";
   return (
     <>
       <ChapterDriver />
-      <Hero />
-      <Possibility />
-      <Creation />
+      <Hero text={content.hero} />
+      <Possibility text={content.possibility} />
+      <Creation text={content.creation} capabilities={content.capabilities} />
       <SelectedWork projects={projects} />
       <Products products={site.products} />
-      <Method />
-      <Partnership email={email} />
+      <Method kicker={content.method.kicker} stages={content.stages} />
+      <Partnership email={email} content={content} />
     </>
   );
 }

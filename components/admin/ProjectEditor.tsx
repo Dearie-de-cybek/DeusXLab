@@ -122,7 +122,8 @@ export default function ProjectEditor({ initial, isNew }: { initial: ProjectReco
                 className="ad-btn ad-danger"
                 onClick={async () => {
                   if (!confirm(`Delete "${doc.title}" permanently? Hide it instead to keep the record.`)) return;
-                  await deleteProjectAction(original!);
+                  const r = await deleteProjectAction(original!);
+                  if (!r.ok) return alert(r.error);
                   router.push("/admin/projects");
                 }}
               >

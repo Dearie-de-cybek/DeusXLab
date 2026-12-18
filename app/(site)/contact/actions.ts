@@ -2,7 +2,8 @@
 import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { CHANNELS, type Channel, type Enquiry } from "@/lib/schema";
-import { getEnquiries, saveEnquiries } from "@/lib/store";
+import { sendEnquiry } from "@/lib/mail";
+import { enquiriesStored, getEnquiries, saveEnquiries } from "@/lib/store";
 
 export type EnquiryInput = {
   needs: string[];
@@ -22,22 +23,19 @@ const str = (v: unknown, max: number) => String(v ?? "").replace(/\s+/g, " ").sl
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_STORED = 500;
 const hits = new Map<string, number[]>();
+const FAILED = "We could not send that just now. Please try again, or email us directly.";
 
-/** Five enquiries an hour per address is plenty for a person and awkward for a script. Per server process. */
-function limited(key: string) {
+/** Counts one use of `key` and says whether it has had `max` in the past hour. Per server process. */
+function limited(key: string, max: number) {
   const now = Date.now();
   const recent = (hits.get(key) ?? []).filter((t) => now - t < 3_600_000);
-  if (recent.length >= 5) return true;
+  if (recent.length >= max) return true;
   hits.set(key, [...recent, now]);
   return false;
 }
 
 export async function submitEnquiry(input: EnquiryInput): Promise<Result> {
   if (input.website) return { ok: true };
-  const h = await headers();
-  const who = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
-  if (limited(who)) return { ok: false, error: "That is a lot of messages in a short time. Please try again a little later." };
-
   const channel = CHANNELS.includes(input.channel) ? input.channel : "email";
   const contact = str(input.contact, 120);
   const valid = channel === "email" ? EMAIL.test(contact) : contact.replace(/\D/g, "").length >= 7;
@@ -58,11 +56,23 @@ export async function submitEnquiry(input: EnquiryInput): Promise<Result> {
     bestTime: str(input.bestTime, 40),
     handled: false,
   };
+  if ((enquiry.note.match(/https?:\/\//gi)?.length ?? 0) > 3) return { ok: false, error: "Please send fewer links in your message." };
+
+  // Five an hour per address is plenty for a person; the total also caps scripts that rotate addresses.
+  const h = await headers();
+  const who = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  if (limited(who, 5) || limited("everyone", 30)) return { ok: false, error: "That is a lot of messages in a short time. Please try again a little later." };
+
   try {
-    const all = await getEnquiries();
-    await saveEnquiries([enquiry, ...all].slice(0, MAX_STORED));
+    if (process.env.RESEND_API_KEY || !enquiriesStored()) {
+      if (!(await sendEnquiry(enquiry))) return { ok: false, error: FAILED };
+    } else {
+      // Local development without a Resend key: keep it in the gitignored data/enquiries.json.
+      const all = await getEnquiries();
+      await saveEnquiries([enquiry, ...all].slice(0, MAX_STORED));
+    }
   } catch {
-    return { ok: false, error: "We could not save that just now. Please try again, or email us directly." };
+    return { ok: false, error: FAILED };
   }
   return { ok: true };
 }

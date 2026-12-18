@@ -4,7 +4,10 @@ import { usePathname } from "next/navigation";
 
 const ITEMS = [
   { href: "/admin", label: "Overview", exact: true },
+  { href: "/admin/publish", label: "Publish" },
   { href: "/admin/enquiries", label: "Enquiries" },
+  { href: "/admin/home", label: "Home page" },
+  { href: "/admin/capabilities", label: "Capabilities + Method" },
   { href: "/admin/projects", label: "Projects" },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/careers", label: "Careers" },

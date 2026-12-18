@@ -14,7 +14,7 @@ export default async function Page() {
           Footer, <em>and where to find you.</em>
         </h1>
       </header>
-      <SiteEditor initial={await getSite()} mode="footer" />
+      <SiteEditor initial={await getSite(true)} mode="footer" />
     </>
   );
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { capabilities, method } from "./content";
+import type { Capability, Stage } from "./content";
 import type { ProjectRecord, SiteSettings } from "./schema";
-import { STATEMENTS } from "./site";
 
 /**
  * Normalizes a configured or request-derived site URL to an origin (plus optional subpath) with no trailing slash.
@@ -191,7 +190,7 @@ function websiteId(origin?: string) {
 }
 
 /** Root Organization + ProfessionalService + OfferCatalog + WebSite JSON-LD graph. */
-export function buildSiteGraph(site: SiteSettings, origin?: string) {
+export function buildSiteGraph(site: SiteSettings, capabilities: Capability[], origin?: string) {
   const { identity, seo } = site;
   const sameAs = site.social.filter((s) => s.visible && /^https?:\/\//i.test(s.url)).map((s) => s.url);
   const knowsAbout = Array.from(new Set([...capabilities.map((c) => c.name), ...capabilities.flatMap((c) => c.covers)]));
@@ -264,7 +263,7 @@ function breadcrumb(origin: string | undefined, items: { name: string; path: str
   };
 }
 
-export function buildCapabilitiesJsonLd(site: SiteSettings, origin?: string) {
+export function buildCapabilitiesJsonLd(site: SiteSettings, capabilities: Capability[], origin?: string) {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -422,7 +421,7 @@ export function buildProductsJsonLd(site: SiteSettings, origin?: string) {
   };
 }
 
-export function buildMethodJsonLd(site: SiteSettings, origin?: string) {
+export function buildMethodJsonLd(site: SiteSettings, method: Stage[], origin?: string) {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -455,7 +454,7 @@ export function buildMethodJsonLd(site: SiteSettings, origin?: string) {
   };
 }
 
-export function buildCareersJsonLd(site: SiteSettings, origin?: string) {
+export function buildCareersJsonLd(site: SiteSettings, statements: string[], origin?: string) {
   const roles = site.careers.roles.filter((r) => r.visible && r.title);
   return {
     "@context": "https://schema.org",
@@ -464,7 +463,7 @@ export function buildCareersJsonLd(site: SiteSettings, origin?: string) {
         "@type": "WebPage",
         "@id": absUrl(origin, "/careers#webpage"),
         name: `Careers / ${site.identity.name}`,
-        description: STATEMENTS.join(" "),
+        description: statements.join(" "),
         url: absUrl(origin, "/careers"),
         inLanguage: "en",
         isPartOf: { "@id": websiteId(origin) },

@@ -1,9 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { checkPassword, endSession, requireAdmin, startSession, adminConfigured } from "@/lib/auth";
+import { endSession, requireAdmin } from "@/lib/auth";
+import type { SiteContent } from "@/lib/content";
+import { ContentError } from "@/lib/github-content";
 import { normalizeSiteUrl } from "@/lib/seo";
-import { getAllProjects, getEnquiries, saveEnquiries, saveProjects, saveSite } from "@/lib/store";
+import { getAllProjects, getContent, getEnquiries, githubStore, saveContent, saveEnquiries, saveProjects, saveSite } from "@/lib/store";
 import type { ProjectRecord, SiteSettings } from "@/lib/schema";
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -20,6 +22,16 @@ const str = (v: unknown, max = 600) => String(v ?? "").slice(0, max).trim();
 const list = (v: unknown, max = 40) => (Array.isArray(v) ? v.map((x) => str(x, 400)).filter(Boolean).slice(0, max) : []);
 const color = (v: unknown, fb: string) => (/^#[0-9a-f]{6}$/i.test(String(v)) ? String(v) : fb);
 
+/** Turns a storage failure into a message for the editor instead of a crashed page. */
+async function attempt(work: () => Promise<Result>): Promise<Result> {
+  try {
+    return await work();
+  } catch (e) {
+    console.error(e);
+    return { ok: false, error: e instanceof ContentError ? e.message : "Could not save. Please try again." };
+  }
+}
+
 function revalidateSite() {
   revalidatePath("/", "layout");
   revalidatePath("/sitemap.xml");
@@ -29,23 +41,13 @@ function revalidateSite() {
   revalidatePath("/manifest.webmanifest");
 }
 
-export async function login(_: { error?: string } | undefined, fd: FormData) {
-  if (!adminConfigured()) return { error: "ADMIN_PASSWORD is not set on the server." };
-  if (!checkPassword(String(fd.get("password") ?? ""))) {
-    await new Promise((r) => setTimeout(r, 900));
-    return { error: "Wrong password." };
-  }
-  await startSession();
-  redirect("/admin");
-}
-
 export async function logout() {
   await endSession();
   redirect("/admin/login");
 }
 
 export async function saveSiteAction(input: SiteSettings): Promise<Result> {
-  await requireAdmin();
+  const by = await requireAdmin();
   const s = input;
   const clean: SiteSettings = {
     products: s.products.slice(0, 12).map((x) => ({ id: x.id, name: str(x.name, 60), line: str(x.line, 160), description: str(x.description, 600), url: cleanHref(x.url), visible: Boolean(x.visible) })).filter((x) => x.name),
@@ -87,20 +89,83 @@ export async function saveSiteAction(input: SiteSettings): Promise<Result> {
     },
     social: s.social.slice(0, 12).map((x) => ({ id: x.id, platform: x.platform, label: str(x.label, 40), url: cleanHref(x.url), visible: Boolean(x.visible) })).filter((x) => x.url),
   };
-  await saveSite(clean);
-  revalidateSite();
-  return { ok: true };
+  return attempt(async () => {
+    await saveSite(clean, by);
+    revalidateSite();
+    return { ok: true };
+  });
+}
+
+export async function saveContentAction(input: SiteContent): Promise<Result> {
+  const by = await requireAdmin();
+  return attempt(async () => {
+    const current = await getContent(true);
+    // Capabilities and stages are edited, never added, removed or reordered: the figures are tied to their position.
+    const capabilities = current.capabilities.map((c) => {
+      const x = input.capabilities.find((i) => i.id === c.id) ?? c;
+      return { id: c.id, name: str(x.name, 80) || c.name, short: str(x.short, 40) || c.short, covers: list(x.covers, 8), line: str(x.line, 400), color: color(x.color, c.color), ink: color(x.ink, c.ink) };
+    });
+    const stages = current.stages.map((m) => {
+      const x = input.stages.find((i) => i.n === m.n) ?? m;
+      return { n: m.n, name: str(x.name, 40) || m.name, line: str(x.line, 300) };
+    });
+    await saveContent(
+      {
+        hero: { headline: current.hero.headline.map((l, i) => str(input.hero.headline[i], 60) || l), copy: str(input.hero.copy, 300), cue: str(input.hero.cue, 30) },
+        possibility: {
+          kicker: str(input.possibility.kicker, 40),
+          title: str(input.possibility.title, 60),
+          lines: list(input.possibility.lines, 3),
+          sub: str(input.possibility.sub, 300),
+        },
+        creation: { kicker: str(input.creation.kicker, 40), title: str(input.creation.title, 60) },
+        method: { kicker: str(input.method.kicker, 40) },
+        partnership: { kicker: str(input.partnership.kicker, 40), headline: str(input.partnership.headline, 80), aboutLabel: str(input.partnership.aboutLabel, 30) },
+        statements: list(input.statements, 6),
+        capabilities,
+        stages,
+      },
+      by,
+    );
+    revalidateSite();
+    return { ok: true };
+  });
+}
+
+/** Publish, discard and roll back exist only when content is stored on GitHub. */
+async function onGitHub(work: (github: NonNullable<ReturnType<typeof githubStore>>) => Promise<void>): Promise<Result> {
+  return attempt(async () => {
+    const github = githubStore();
+    if (!github) return { ok: false, error: "Content is stored on this machine: saves are already live." };
+    await work(github);
+    revalidatePath("/admin", "layout");
+    return { ok: true };
+  });
+}
+
+export async function publishAction(): Promise<Result> {
+  const by = await requireAdmin();
+  return onGitHub((g) => g.publish(`content: publish (admin: ${by})`));
+}
+
+export async function discardAction(): Promise<Result> {
+  const by = await requireAdmin();
+  return onGitHub((g) => g.discard(`content: discard draft (admin: ${by})`));
+}
+
+export async function rollbackAction(sha: string): Promise<Result> {
+  const by = await requireAdmin();
+  if (!/^[0-9a-f]{40}$/.test(sha)) return { ok: false, error: "Unknown version." };
+  return onGitHub((g) => g.rollback(sha, `content: roll back to ${sha.slice(0, 7)} (admin: ${by})`));
 }
 
 const slugOk = (v: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v);
 
 export async function saveProjectAction(input: ProjectRecord, originalSlug: string | null): Promise<Result> {
-  await requireAdmin();
+  const by = await requireAdmin();
   const slug = str(input.slug, 80).toLowerCase();
   if (!slugOk(slug)) return { ok: false, error: "Slug: lowercase letters, numbers and hyphens only." };
   if (!str(input.title)) return { ok: false, error: "Title is required." };
-  const all = await getAllProjects();
-  if (slug !== originalSlug && all.some((p) => p.slug === slug)) return { ok: false, error: `Slug "${slug}" is already used.` };
 
   const p: ProjectRecord = {
     slug,
@@ -133,33 +198,41 @@ export async function saveProjectAction(input: ProjectRecord, originalSlug: stri
     outcomeSource: str(input.outcomeSource, 300),
     seo: { title: str(input.seo.title, 120), description: str(input.seo.description, 320), ogImage: cleanHref(input.seo.ogImage) },
   };
-  const idx = originalSlug ? all.findIndex((x) => x.slug === originalSlug) : -1;
-  if (idx >= 0) all[idx] = p;
-  else all.push(p);
-  await saveProjects(all);
-  revalidateSite();
-  return { ok: true };
+  return attempt(async () => {
+    const all = await getAllProjects(true);
+    if (slug !== originalSlug && all.some((x) => x.slug === slug)) return { ok: false, error: `Slug "${slug}" is already used.` };
+    const idx = originalSlug ? all.findIndex((x) => x.slug === originalSlug) : -1;
+    if (idx >= 0) all[idx] = p;
+    else all.push(p);
+    await saveProjects(all, by);
+    revalidateSite();
+    return { ok: true };
+  });
 }
 
 export async function saveProjectOrder(order: { slug: string; published: boolean }[]): Promise<Result> {
-  await requireAdmin();
-  const all = await getAllProjects();
-  const next = order.map((o) => all.find((p) => p.slug === o.slug)).filter((p): p is ProjectRecord => Boolean(p));
-  const flags = new Map(order.map((o) => [o.slug, o.published]));
-  const out = next.map((p) => ({ ...p, published: flags.get(p.slug) ?? p.published }));
-  // Anything not in the submitted order is kept at the end so a stale tab can never delete a project.
-  for (const p of all) if (!out.some((x) => x.slug === p.slug)) out.push(p);
-  await saveProjects(out);
-  revalidateSite();
-  return { ok: true };
+  const by = await requireAdmin();
+  return attempt(async () => {
+    const all = await getAllProjects(true);
+    const next = order.map((o) => all.find((p) => p.slug === o.slug)).filter((p): p is ProjectRecord => Boolean(p));
+    const flags = new Map(order.map((o) => [o.slug, o.published]));
+    const out = next.map((p) => ({ ...p, published: flags.get(p.slug) ?? p.published }));
+    // Anything not in the submitted order is kept at the end so a stale tab can never delete a project.
+    for (const p of all) if (!out.some((x) => x.slug === p.slug)) out.push(p);
+    await saveProjects(out, by);
+    revalidateSite();
+    return { ok: true };
+  });
 }
 
 export async function deleteProjectAction(slug: string): Promise<Result> {
-  await requireAdmin();
-  const all = await getAllProjects();
-  await saveProjects(all.filter((p) => p.slug !== slug));
-  revalidateSite();
-  return { ok: true };
+  const by = await requireAdmin();
+  return attempt(async () => {
+    const all = await getAllProjects(true);
+    await saveProjects(all.filter((p) => p.slug !== slug), by);
+    revalidateSite();
+    return { ok: true };
+  });
 }
 
 

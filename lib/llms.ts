@@ -1,6 +1,4 @@
-import { capabilities, method } from "./content";
-import { STATEMENTS } from "./site";
-import { getProjectBySlug, getProjects, getSite } from "./store";
+import { getContent, getProjectBySlug, getProjects, getSite } from "./store";
 
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
 
@@ -10,7 +8,7 @@ const clean = (s: string) => s.replace(/\s+/g, " ").trim();
  * `full` adds the detail an agent would otherwise have to crawl every page for.
  */
 export async function buildLlms(origin: string, full: boolean): Promise<string> {
-  const [site, projects] = await Promise.all([getSite(), getProjects()]);
+  const [site, projects, { capabilities, stages: method, statements }] = await Promise.all([getSite(), getProjects(), getContent()]);
   const { identity, seo } = site;
   const u = (path: string) => `${origin}${path}`;
   const out: string[] = [];
@@ -23,7 +21,7 @@ export async function buildLlms(origin: string, full: boolean): Promise<string> 
   );
 
   out.push("## How We Work", "");
-  for (const s of STATEMENTS) out.push(`- ${s}`);
+  for (const s of statements) out.push(`- ${s}`);
   out.push("");
 
   out.push("## Pages", "");
@@ -104,7 +102,7 @@ export async function buildLlms(origin: string, full: boolean): Promise<string> 
 
 /** Per-route clean Markdown mirrors served at /*.md via next.config.ts rewrites. */
 export async function buildTopicMarkdown(origin: string, parts: string[]): Promise<string | null> {
-  const [site, projects] = await Promise.all([getSite(), getProjects()]);
+  const [site, projects, { capabilities, stages: method, statements }] = await Promise.all([getSite(), getProjects(), getContent()]);
   const { identity } = site;
   const u = (path: string) => `${origin}${path}`;
 
@@ -232,7 +230,7 @@ export async function buildTopicMarkdown(origin: string, parts: string[]): Promi
       "",
       "## How We Work",
       "",
-      ...STATEMENTS.map((s) => `- ${s}`),
+      ...statements.map((s) => `- ${s}`),
       "",
       "## Open Roles",
       "",

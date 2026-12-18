@@ -14,7 +14,7 @@ export default async function Page() {
           Open roles, <em>and who to write to.</em>
         </h1>
       </header>
-      <SiteEditor initial={await getSite()} mode="careers" />
+      <SiteEditor initial={await getSite(true)} mode="careers" />
     </>
   );
 }

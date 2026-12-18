@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
-import { capabilities } from "@/lib/content";
+import type { Capability } from "@/lib/content";
 
 /** "We need help with ..." enquiry: composes one sentence and hands it to the visitor's mail app. */
-export default function ContactForm({ email: CONTACT_EMAIL }: { email: string }) {
+export default function ContactForm({ email: CONTACT_EMAIL, capabilities }: { email: string; capabilities: Capability[] }) {
   const [picked, setPicked] = useState<string[]>([]);
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");

@@ -6,7 +6,7 @@ export const metadata = { title: "Projects" };
 
 export default async function ProjectsPage() {
   await requireAdmin();
-  const all = await getAllProjects();
+  const all = await getAllProjects(true);
   const rows = all.map(({ slug, title, kind, client, published, palette, tags }) => ({ slug, title, kind, client, published, palette, tags }));
   return (
     <>

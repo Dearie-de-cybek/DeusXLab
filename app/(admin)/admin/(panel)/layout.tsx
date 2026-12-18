@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { logout } from "../actions";
+import { githubStore } from "@/lib/store";
 import AdminNav from "@/components/admin/AdminNav";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
@@ -25,7 +26,10 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </form>
         </div>
       </aside>
-      <main className="ad-main">{children}</main>
+      <main className="ad-main">
+        {githubStore() && <p className="ad-empty mono">Saves are drafts. They reach the site when you publish.</p>}
+        {children}
+      </main>
     </div>
   );
 }

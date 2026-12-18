@@ -8,7 +8,7 @@ export default async function EditProject({ params }: { params: Promise<{ slug: 
   await requireAdmin();
   const { slug } = await params;
   const isNew = slug === "new";
-  const project = isNew ? null : (await getAllProjects()).find((p) => p.slug === slug) ?? null;
+  const project = isNew ? null : (await getAllProjects(true)).find((p) => p.slug === slug) ?? null;
   if (!isNew && !project) notFound();
   return (
     <>
