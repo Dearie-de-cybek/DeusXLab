@@ -79,6 +79,7 @@ export default function SiteFooter({ site }: { site: SiteSettings }) {
           &copy; {new Date().getFullYear()} {footer.legal || identity.name}
         </span>
         {identity.tagline !== footer.blurb && <span>{identity.tagline}</span>}
+        <TLink href="/privacy">Privacy</TLink>
         <a href="#main">
           Back to top <span aria-hidden="true">{"\u2191"}</span>
         </a>

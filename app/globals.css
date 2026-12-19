@@ -2029,6 +2029,22 @@ html.anim .brand-lab {
   font-size: clamp(1.05rem, 1.4vw, 1.3rem);
   line-height: 1.4;
 }
+.pv {
+  max-width: calc(68ch + 2 * var(--gutter));
+  padding: 0 var(--gutter) clamp(72px, 12vh, 140px);
+  line-height: 1.6;
+}
+.pv h2 {
+  margin: 2.4em 0 0.6em;
+  font-size: 1.3rem;
+}
+.pv ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+.pv a {
+  text-decoration: underline;
+}
 .pg-index {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));

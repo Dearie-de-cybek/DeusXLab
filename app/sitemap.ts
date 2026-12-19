@@ -30,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!base || !seo.indexable) return [];
 
   const hasProducts = site.products.some((p) => p.visible && p.name);
-  const staticRoutes = ["work", "capabilities", ...(hasProducts ? ["products"] : []), "method", "careers", "contact"];
+  const staticRoutes = ["work", "capabilities", ...(hasProducts ? ["products"] : []), "method", "careers", "contact", "privacy"];
 
   return [
     { url: `${base}/`, lastModified, changeFrequency: "monthly", priority: 1 },
