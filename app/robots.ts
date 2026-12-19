@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
-import { headers } from "next/headers";
 import { getSite } from "@/lib/store";
-import { requestOrigin } from "@/lib/seo";
+import { siteOrigin } from "@/lib/seo";
 
 const AI_AND_SEARCH_AGENTS = [
   "*",
@@ -21,9 +20,12 @@ const AI_AND_SEARCH_AGENTS = [
   "DuckAssistBot",
 ];
 
+// Built per request, so a change to the site settings shows without a rebuild.
+export const dynamic = "force-dynamic";
+
 export default async function robots(): Promise<MetadataRoute.Robots> {
-  const [{ seo }, hdrs] = await Promise.all([getSite(), headers()]);
-  const origin = requestOrigin(seo.url, hdrs);
+  const { seo } = await getSite();
+  const origin = siteOrigin(seo.url);
 
   if (!seo.indexable) {
     return {
@@ -37,7 +39,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       allow: "/",
       disallow: ["/admin", "/api/admin"],
     })),
-    sitemap: origin ? `${origin}/sitemap.xml` : undefined,
+    sitemap: `${origin}/sitemap.xml`,
     host: origin,
   };
 }

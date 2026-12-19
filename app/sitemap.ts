@@ -1,9 +1,8 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { MetadataRoute } from "next";
-import { headers } from "next/headers";
 import { getProjects, getSite } from "@/lib/store";
-import { absUrl, requestOrigin } from "@/lib/seo";
+import { absUrl, siteOrigin } from "@/lib/seo";
 
 async function latestContentMtime(): Promise<Date> {
   const files = [
@@ -23,11 +22,14 @@ async function latestContentMtime(): Promise<Date> {
   return latest > 0 ? new Date(latest) : new Date();
 }
 
+// Built per request, so newly published content shows without a rebuild.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [site, projects, hdrs, lastModified] = await Promise.all([getSite(), getProjects(), headers(), latestContentMtime()]);
+  const [site, projects, lastModified] = await Promise.all([getSite(), getProjects(), latestContentMtime()]);
   const { seo } = site;
-  const base = requestOrigin(seo.url, hdrs);
-  if (!base || !seo.indexable) return [];
+  const base = siteOrigin(seo.url);
+  if (!seo.indexable) return [];
 
   const hasProducts = site.products.some((p) => p.visible && p.name);
   const staticRoutes = ["work", "capabilities", ...(hasProducts ? ["products"] : []), "method", "careers", "contact", "privacy"];
