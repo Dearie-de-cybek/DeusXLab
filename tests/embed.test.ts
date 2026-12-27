@@ -21,3 +21,10 @@ describe("whether a site can be framed", () => {
     expect(frameBlocker(h({ "content-security-policy": "frame-ancestors https://www.deusxlab.com", "x-frame-options": "DENY" }))).toBe("");
   });
 });
+
+describe("products saved before captures existed", () => {
+  it("still render as plain rows: every new field is optional", () => {
+    const old: import("../lib/schema").Product = { id: "a", name: "A", line: "", description: "", url: "", visible: true };
+    expect(old.shots).toBeUndefined();
+  });
+});

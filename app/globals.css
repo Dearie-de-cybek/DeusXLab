@@ -3297,3 +3297,54 @@ html.anim .brand-lab {
 .lv-poster button:active {
   transform: scale(0.97);
 }
+
+/* ---------- our products: one panel each, in its own colours ---------- */
+.pr-list li.pr-panel {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 24px var(--gutter);
+  margin-bottom: clamp(20px, 3vw, 40px);
+  padding: clamp(28px, 4.5vw, 72px);
+  border: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+.pr-panel:nth-child(even) .pr-copy {
+  order: 2;
+}
+.pr-list li > .pr-copy {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  max-width: 44ch;
+}
+.pr-panel h3 {
+  font-size: clamp(2.2rem, 4.4vw, 4.4rem);
+}
+.pr-list li > .st {
+  display: block;
+  max-width: none;
+  padding: clamp(12px, 2vw, 32px) 0 clamp(28px, 4vw, 56px);
+}
+.pr-list li > .st .st-back {
+  inset: -18% -12%;
+}
+.pr-list li.pr-row {
+  grid-template-columns: 1fr;
+}
+@media (max-width: 899px) {
+  .pr-list li.pr-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pr-panel:nth-child(even) .pr-copy {
+    order: 0;
+  }
+}
+/* the light and grain fade out before the stage's own edges, so no rectangle shows */
+.st-back {
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+}

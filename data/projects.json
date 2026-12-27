@@ -465,9 +465,9 @@
       },
       {
         "id": "wayfarian-app-map",
-        "src": "/work/wayfarian/app-map.webp",
+        "src": "/work/wayfarian/app-ride.webp",
         "kind": "phone",
-        "caption": "Map and places",
+        "caption": "A finished ride",
         "w": 1080,
         "h": 2400
       },
@@ -709,5 +709,187 @@
     },
     "logo": "/work/logos/paringa-park-view.webp",
     "embed": "https://paringaviewpark.com.au/"
+  },
+  {
+    "slug": "jenjay-foundation",
+    "title": "JenJay Foundation",
+    "client": "JenJay Foundation",
+    "kind": "Website + CMS",
+    "tags": [
+      "Web",
+      "Backend",
+      "Business systems"
+    ],
+    "industry": "Nonprofit",
+    "tagline": "A foundation’s public site, with the CMS its team edits it from.",
+    "overview": "JenJay Foundation is a nonprofit supporting underserved communities, including riverine settlements. The site presents its work, projects, events and news, and takes people to donate or get involved.",
+    "layout": "stack",
+    "stack": [
+      "Next.js",
+      "Prisma",
+      "PostgreSQL",
+      "Cloudflare R2"
+    ],
+    "palette": {
+      "bg": "#6e0d1f",
+      "fg": "#faf8f4",
+      "accent": "#c8861a",
+      "accent2": "#e8b75c"
+    },
+    "art": "contour",
+    "links": {
+      "live": "https://jenjayfoundation.org/"
+    },
+    "credit": {
+      "label": "Role to be confirmed",
+      "confirmed": false
+    },
+    "observed": [
+      "Pages for the foundation’s work, projects, events and news.",
+      "Donate and get-involved routes from the first screen."
+    ],
+    "design": [
+      "Photography of the communities served, warm paper ground, maroon and gold."
+    ],
+    "engineering": [
+      "Admin CMS behind a login, content in PostgreSQL, media served from private object storage."
+    ],
+    "hasRealVisuals": true,
+    "published": true,
+    "fonts": {
+      "display": "",
+      "body": ""
+    },
+    "logo": "/work/logos/jenjay-foundation.webp",
+    "embed": "",
+    "shots": [
+      {
+        "id": "jj-desktop-1",
+        "src": "/work/jenjay-foundation/desktop-1.webp",
+        "kind": "desktop",
+        "caption": "Home page",
+        "w": 2880,
+        "h": 1800
+      },
+      {
+        "id": "jj-desktop-2",
+        "src": "/work/jenjay-foundation/desktop-2.webp",
+        "kind": "desktop",
+        "caption": "What the foundation does",
+        "w": 2880,
+        "h": 1800
+      },
+      {
+        "id": "jj-phone-1",
+        "src": "/work/jenjay-foundation/phone-1.webp",
+        "kind": "phone",
+        "caption": "Home on a phone",
+        "w": 1170,
+        "h": 2532
+      },
+      {
+        "id": "jj-phone-2",
+        "src": "/work/jenjay-foundation/phone-2.webp",
+        "kind": "phone",
+        "caption": "Programmes on a phone",
+        "w": 1170,
+        "h": 2532
+      }
+    ]
+  },
+  {
+    "slug": "old-time-power-church",
+    "title": "Old Time Power Church",
+    "client": "Old Time Power Church",
+    "kind": "Website + CMS",
+    "tags": [
+      "Web",
+      "Backend"
+    ],
+    "industry": "Faith & Community",
+    "tagline": "Sermons, scripture and announcements, kept where they can be found again.",
+    "overview": "A church website built around the Word: a searchable sermon library with outlines and video, the day’s reading, announcements, and the service times a visitor needs.",
+    "layout": "showcase",
+    "stack": [
+      "React",
+      "Vite",
+      "Express",
+      "PostgreSQL",
+      "Cloudinary"
+    ],
+    "palette": {
+      "bg": "#0c0a09",
+      "fg": "#f4ece0",
+      "accent": "#d98a2b",
+      "accent2": "#f0c674"
+    },
+    "art": "horizon",
+    "links": {
+      "live": "https://oldtimepowerchurch.org/"
+    },
+    "credit": {
+      "label": "Role to be confirmed",
+      "confirmed": false
+    },
+    "observed": [
+      "Searchable sermon library with outlines linked to video.",
+      "Daily reading, service times and announcements."
+    ],
+    "design": [
+      "Dusk and candlelight photography under a high-contrast serif."
+    ],
+    "engineering": [
+      "Studio area for sermons, announcements, media and mailing lists."
+    ],
+    "hasRealVisuals": true,
+    "published": true,
+    "fonts": {
+      "display": "bodoni-moda",
+      "body": "inter-tight"
+    },
+    "logo": "/work/logos/old-time-power-church.webp",
+    "embed": "https://oldtimepowerchurch.org/",
+    "shots": [
+      {
+        "id": "otp-desktop-1",
+        "src": "/work/old-time-power-church/desktop-1.webp",
+        "kind": "desktop",
+        "caption": "Home page",
+        "w": 2880,
+        "h": 1800
+      },
+      {
+        "id": "otp-desktop-2",
+        "src": "/work/old-time-power-church/desktop-2.webp",
+        "kind": "desktop",
+        "caption": "Sermon library",
+        "w": 2880,
+        "h": 1800
+      },
+      {
+        "id": "otp-desktop-3",
+        "src": "/work/old-time-power-church/desktop-3.webp",
+        "kind": "desktop",
+        "caption": "About the house",
+        "w": 2880,
+        "h": 1800
+      },
+      {
+        "id": "otp-phone-1",
+        "src": "/work/old-time-power-church/phone-1.webp",
+        "kind": "phone",
+        "caption": "Home on a phone",
+        "w": 1170,
+        "h": 2532
+      },
+      {
+        "id": "otp-phone-2",
+        "src": "/work/old-time-power-church/phone-2.webp",
+        "kind": "phone",
+        "caption": "Sermons on a phone",
+        "w": 1170,
+        "h": 2532
+      }
+    ]
   }
 ]

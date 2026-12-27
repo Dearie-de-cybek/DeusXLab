@@ -24,6 +24,18 @@ const str = (v: unknown, max = 600) => String(v ?? "").slice(0, max).trim();
 const list = (v: unknown, max = 40) => (Array.isArray(v) ? v.map((x) => str(x, 400)).filter(Boolean).slice(0, max) : []);
 const color = (v: unknown, fb: string) => (/^#[0-9a-f]{6}$/i.test(String(v)) ? String(v) : fb);
 
+const cleanPalette = (v: ProjectRecord["palette"]) => ({ bg: color(v.bg, "#14110f"), fg: color(v.fg, "#f3ece1"), accent: color(v.accent, "#f9b11f"), accent2: color(v.accent2, "#e62091") });
+
+const cleanShots = (v: unknown) =>
+  (Array.isArray(v) ? (v as ProjectRecord["shots"]) : [])
+    .slice(0, 16)
+    .map((s) => {
+      const kind = (["desktop", "phone", "plain"] as const).includes(s.kind) ? s.kind : "plain";
+      const dim = (n: unknown, fb: number) => (Number.isFinite(Number(n)) && Number(n) > 0 && Number(n) < 10000 ? Math.round(Number(n)) : fb);
+      return { id: str(s.id, 60) || `s${Math.random().toString(36).slice(2, 8)}`, src: cleanHref(s.src), kind, caption: str(s.caption, 120), w: dim(s.w, kind === "phone" ? 640 : 1440), h: dim(s.h, kind === "phone" ? 1385 : 900) };
+    })
+    .filter((s) => s.src);
+
 /** Turns a storage failure into a message for the editor instead of a crashed page. */
 async function attempt(work: () => Promise<Result>): Promise<Result> {
   try {
@@ -52,7 +64,7 @@ export async function saveSiteAction(input: SiteSettings): Promise<Result> {
   const by = await requireAdmin();
   const s = input;
   const clean: SiteSettings = {
-    products: s.products.slice(0, 12).map((x) => ({ id: x.id, name: str(x.name, 60), line: str(x.line, 160), description: str(x.description, 600), url: cleanHref(x.url), visible: Boolean(x.visible) })).filter((x) => x.name),
+    products: s.products.slice(0, 12).map((x) => ({ id: x.id, name: str(x.name, 60), line: str(x.line, 160), description: str(x.description, 600), url: cleanHref(x.url), visible: Boolean(x.visible), logo: x.logo ? cleanHref(x.logo) : "", palette: x.palette ? cleanPalette(x.palette) : undefined, fonts: { display: font(x.fonts?.display), body: font(x.fonts?.body) }, layout: LAYOUTS.find((l) => l === x.layout) ?? "trio", shots: cleanShots(x.shots) })).filter((x) => x.name),
     careers: {
       email: str(s.careers.email, 120),
       roles: s.careers.roles.slice(0, 20).map((x) => ({ id: x.id, title: str(x.title, 80), type: str(x.type, 40), location: str(x.location, 80), description: str(x.description, 1200), visible: Boolean(x.visible) })).filter((x) => x.title),
@@ -202,7 +214,7 @@ export async function saveProjectAction(input: ProjectRecord, originalSlug: stri
     kind: (["Website", "Website + CMS", "Mobile app", "Platform"] as const).includes(input.kind) ? input.kind : "Website",
     tags: list(input.tags, 8),
     tagline: str(input.tagline, 240),
-    palette: { bg: color(input.palette.bg, "#14110f"), fg: color(input.palette.fg, "#f3ece1"), accent: color(input.palette.accent, "#f9b11f"), accent2: color(input.palette.accent2, "#e62091") },
+    palette: cleanPalette(input.palette),
     logo: input.logo ? cleanHref(input.logo) : "",
     embed: embedAddress(input.embed),
     fonts: { display: font(input.fonts?.display), body: font(input.fonts?.body) },
@@ -216,11 +228,7 @@ export async function saveProjectAction(input: ProjectRecord, originalSlug: stri
     overview: str(input.overview, 800),
     layout: LAYOUTS.includes(input.layout) ? input.layout : "landscape",
     stack: list(input.stack, 16),
-    shots: (Array.isArray(input.shots) ? input.shots : []).slice(0, 16).map((s) => {
-      const kind = (["desktop", "phone", "plain"] as const).includes(s.kind) ? s.kind : "plain";
-      const dim = (v: unknown, fb: number) => (Number.isFinite(Number(v)) && Number(v) > 0 && Number(v) < 10000 ? Math.round(Number(v)) : fb);
-      return { id: str(s.id, 60) || `s${Math.random().toString(36).slice(2, 8)}`, src: cleanHref(s.src), kind, caption: str(s.caption, 120), w: dim(s.w, kind === "phone" ? 640 : 1440), h: dim(s.h, kind === "phone" ? 1385 : 900) };
-    }).filter((s) => s.src),
+    shots: cleanShots(input.shots),
     hasRealVisuals: Boolean(input.hasRealVisuals) || (Array.isArray(input.shots) && input.shots.length > 0),
     published: Boolean(input.published),
     problem: str(input.problem, 2000),

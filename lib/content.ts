@@ -23,6 +23,12 @@ export const FONT_IDS = [
   "dm-sans",
   "montserrat",
   "lora",
+  "outfit",
+  "archivo",
+  "bricolage-grotesque",
+  "bodoni-moda",
+  "inter-tight",
+  "geist",
 ] as const;
 export type FontId = (typeof FONT_IDS)[number];
 export type ShotKind = "desktop" | "phone" | "plain";

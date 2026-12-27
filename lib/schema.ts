@@ -41,7 +41,20 @@ export type Enquiry = {
 
 export type PageMeta = { title: string; description: string; ogImage: string };
 
-export type Product = { id: string; name: string; line: string; description: string; url: string; visible: boolean };
+export type Product = {
+  id: string;
+  name: string;
+  line: string;
+  description: string;
+  url: string;
+  visible: boolean;
+  /** Everything below is optional: a product without captures shows as a plain row. */
+  logo?: string;
+  palette?: Project["palette"];
+  fonts?: Project["fonts"];
+  layout?: Project["layout"];
+  shots?: Project["shots"];
+};
 export type Role = { id: string; title: string; type: string; location: string; description: string; visible: boolean };
 
 export type SiteSettings = {
