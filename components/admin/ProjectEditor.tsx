@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { deleteProjectAction, saveProjectAction } from "@/app/(admin)/admin/actions";
+import { checkEmbedAction, deleteProjectAction, saveProjectAction } from "@/app/(admin)/admin/actions";
 import { defaultProject, type ProjectRecord } from "@/lib/schema";
 import Composition from "@/components/work/Device";
 import { FONT_IDS, LAYOUTS, type FontId } from "@/lib/content";
@@ -29,6 +29,7 @@ export default function ProjectEditor({ initial, isNew }: { initial: ProjectReco
   const router = useRouter();
   const original = initial?.slug ?? null;
   const [slugTouched, setSlugTouched] = useState(!isNew);
+  const [embedNote, setEmbedNote] = useState("");
   const { doc, update, dirty, savedAt, error, pending, save } = useDoc<ProjectRecord>(initial ?? { ...defaultProject(), slug: "" });
   const set = (patch: Partial<ProjectRecord>) => update((d) => ({ ...d, ...patch }));
   const c = doc.palette;
@@ -93,6 +94,11 @@ export default function ProjectEditor({ initial, isNew }: { initial: ProjectReco
 
         <Section title="Links and credit">
           <Text label="Live site" value={doc.links.live ?? ""} onChange={(live) => set({ links: { ...doc.links, live } })} placeholder="https://…" mono />
+          <Text label="Live preview on the page" value={doc.embed ?? ""} onChange={(embed) => { set({ embed }); setEmbedNote(""); }} placeholder="https://… (leave empty for none)" mono />
+          <button type="button" className="ad-check" disabled={!doc.embed} onClick={async () => { setEmbedNote("Checking…"); setEmbedNote((await checkEmbedAction(doc.embed ?? "")).message); }}>
+            Check it can be embedded
+          </button>
+          <p role="status">{embedNote}</p>
           <Text label="Google Play" value={doc.links.play ?? ""} onChange={(play) => set({ links: { ...doc.links, play } })} placeholder="https://play.google.com/…" mono />
           <Text label="Credit line" value={doc.credit.label} onChange={(label) => set({ credit: { ...doc.credit, label } })} wide />
           <Toggle label="Credit confirmed with client" checked={doc.credit.confirmed} onChange={(confirmed) => set({ credit: { ...doc.credit, confirmed } })} />

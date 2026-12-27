@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getProjectBySlug, getProjects, getSite } from "@/lib/store";
 import { buildPageMetadata, buildProjectJsonLd, siteOrigin } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
+import LivePreview from "@/components/work/LivePreview";
+import ShowStage from "@/components/work/ShowStage";
 import Composition from "@/components/work/Device";
 import Gallery from "@/components/work/Gallery";
 import Reveal from "@/components/work/Reveal";
@@ -96,10 +98,12 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
           </h1>
           <p className="cs-tagline">{p.tagline}</p>
         </div>
-        <div className="cs-hero-stage">
+        <ShowStage p={p}>
           <Composition p={p} priority />
-        </div>
+        </ShowStage>
       </header>
+
+      <LivePreview p={p} />
 
       <Section n={num()} title="Overview">
         <p className="cs-statement">{p.overview || p.tagline}</p>

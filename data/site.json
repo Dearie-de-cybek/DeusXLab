@@ -62,7 +62,7 @@
       "label": "Careers",
       "href": "/careers",
       "transition": true,
-      "visible": true
+      "visible": false
     },
     {
       "id": "n4",
@@ -162,7 +162,176 @@
     ]
   },
   "social": [],
-  "products": [],
+  "products": [
+    {
+      "id": "enplace",
+      "name": "enplace",
+      "line": "A cooking companion: recipes, meal plans and shopping lists.",
+      "description": "Turn recipe videos into structured recipes, cook with voice guidance, and keep your pantry, meal plan and shopping list in one app.",
+      "url": "",
+      "visible": true,
+      "logo": "/work/products/enplace/logo.webp",
+      "palette": {
+        "bg": "#f97316",
+        "fg": "#1a0d04",
+        "accent": "#0f0f0f",
+        "accent2": "#ffd7b0"
+      },
+      "fonts": {
+        "display": "outfit",
+        "body": "inter"
+      },
+      "layout": "trio",
+      "shots": [
+        {
+          "id": "enplace-1",
+          "src": "/work/products/enplace/1.webp",
+          "kind": "phone",
+          "caption": "Kitchen",
+          "w": 1080,
+          "h": 2270
+        },
+        {
+          "id": "enplace-2",
+          "src": "/work/products/enplace/2.webp",
+          "kind": "phone",
+          "caption": "Recipe feed",
+          "w": 1080,
+          "h": 2270
+        },
+        {
+          "id": "enplace-3",
+          "src": "/work/products/enplace/3.webp",
+          "kind": "phone",
+          "caption": "Cooking games",
+          "w": 1080,
+          "h": 2270
+        }
+      ]
+    },
+    {
+      "id": "adultinggpt",
+      "name": "AdultingGPT",
+      "line": "A personal life manager with an AI agent.",
+      "description": "Gege knows your money, bills, calendar and people, tells you what is safe to spend before payday, and files things when you say so. Anything risky waits for your approval.",
+      "url": "",
+      "visible": true,
+      "logo": "/work/products/adultinggpt/logo.webp",
+      "palette": {
+        "bg": "#e6deff",
+        "fg": "#15151a",
+        "accent": "#6b4eff",
+        "accent2": "#dff6bc"
+      },
+      "fonts": {
+        "display": "bricolage-grotesque",
+        "body": "manrope"
+      },
+      "layout": "trio",
+      "shots": [
+        {
+          "id": "adultinggpt-1",
+          "src": "/work/products/adultinggpt/1.webp",
+          "kind": "phone",
+          "caption": "Gege, the agent",
+          "w": 1080,
+          "h": 2400
+        },
+        {
+          "id": "adultinggpt-2",
+          "src": "/work/products/adultinggpt/2.webp",
+          "kind": "phone",
+          "caption": "Today",
+          "w": 1080,
+          "h": 2400
+        },
+        {
+          "id": "adultinggpt-3",
+          "src": "/work/products/adultinggpt/3.webp",
+          "kind": "phone",
+          "caption": "Money",
+          "w": 1080,
+          "h": 2400
+        }
+      ]
+    },
+    {
+      "id": "studyrag",
+      "name": "StudyRAG",
+      "line": "Tests your teachers approve. Results you can act on.",
+      "description": "Helps a school department run computer-based tests and revision. Teachers approve every question, students sit the test on any device, and you see which topics to teach again.",
+      "url": "",
+      "visible": true,
+      "logo": "/work/products/studyrag/logo.webp",
+      "palette": {
+        "bg": "#0a111e",
+        "fg": "#f6f8fa",
+        "accent": "#0284c7",
+        "accent2": "#d9f65c"
+      },
+      "fonts": {
+        "display": "archivo",
+        "body": "outfit"
+      },
+      "layout": "stack",
+      "shots": [
+        {
+          "id": "studyrag-1",
+          "src": "/work/products/studyrag/1.webp",
+          "kind": "desktop",
+          "caption": "For schools",
+          "w": 2880,
+          "h": 1800
+        },
+        {
+          "id": "studyrag-2",
+          "src": "/work/products/studyrag/2.webp",
+          "kind": "phone",
+          "caption": "On a phone",
+          "w": 1170,
+          "h": 2532
+        }
+      ]
+    },
+    {
+      "id": "relay",
+      "name": "Relay",
+      "line": "One task. Every agent.",
+      "description": "A local control plane for coding agents such as Claude Code, Codex and Gemini CLI. Run, watch and resume their sessions, and hand work from one to another.",
+      "url": "https://dbisina.github.io/relay/",
+      "visible": true,
+      "logo": "/work/products/relay/logo.webp",
+      "palette": {
+        "bg": "#17100c",
+        "fg": "#f3ece6",
+        "accent": "#e06a38",
+        "accent2": "#f0a47c"
+      },
+      "fonts": {
+        "display": "geist",
+        "body": "geist"
+      },
+      "layout": "stack",
+      "shots": [
+        {
+          "id": "relay-desktop-1",
+          "src": "/work/products/relay/desktop-1.webp",
+          "kind": "desktop",
+          "caption": "One task, every agent",
+          "w": 2880,
+          "h": 1800
+        },
+        {
+          "id": "relay-phone-1",
+          "src": "/work/products/relay/phone-1.webp",
+          "kind": "phone",
+          "caption": "On a phone",
+          "w": 1170,
+          "h": 2532
+        }
+      ]
+    }
+  ],
   "careers": {
     "email": "",
     "roles": []

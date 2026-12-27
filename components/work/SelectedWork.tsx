@@ -2,6 +2,7 @@ import type { ProjectRecord } from "@/lib/schema";
 import { TLink } from "../PageTransition";
 import Reveal from "./Reveal";
 import Wall from "./Wall";
+import LazyWall from "./LazyWall";
 import Archive from "./Archive";
 
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
@@ -36,7 +37,7 @@ export default function SelectedWork({ projects, archive = false }: { projects: 
         </Reveal>
       </header>
 
-      <Wall projects={projects} />
+      {archive ? <Wall projects={projects} /> : <LazyWall projects={projects} />}
 
       {archive ? (
         <div className="sw-after">

@@ -41,7 +41,20 @@ export type Enquiry = {
 
 export type PageMeta = { title: string; description: string; ogImage: string };
 
-export type Product = { id: string; name: string; line: string; description: string; url: string; visible: boolean };
+export type Product = {
+  id: string;
+  name: string;
+  line: string;
+  description: string;
+  url: string;
+  visible: boolean;
+  /** Everything below is optional: a product without captures shows as a plain row. */
+  logo?: string;
+  palette?: Project["palette"];
+  fonts?: Project["fonts"];
+  layout?: Project["layout"];
+  shots?: Project["shots"];
+};
 export type Role = { id: string; title: string; type: string; location: string; description: string; visible: boolean };
 
 export type SiteSettings = {
@@ -96,7 +109,7 @@ export const defaultSite: SiteSettings = {
     { id: "n2", label: "Work", href: "/work", transition: true, visible: true },
     { id: "n5", label: "Products", href: "/products", transition: true, visible: true },
     { id: "n3", label: "Method", href: "/method", transition: true, visible: true },
-    { id: "n6", label: "Careers", href: "/careers", transition: true, visible: true },
+    { id: "n6", label: "Careers", href: "/careers", transition: true, visible: false },
     { id: "n4", label: "Contact", href: "/contact", transition: true, visible: true },
   ],
   footer: {
@@ -144,6 +157,7 @@ export const defaultProject = (): Omit<ProjectRecord, "slug"> => ({
   palette: { bg: "#14110f", fg: "#f3ece1", accent: "#f9b11f", accent2: "#e62091" },
   art: "graticule",
   logo: "",
+    embed: "",
   fonts: { display: "", body: "" },
   links: {},
   credit: { label: "Role to be confirmed", confirmed: false },

@@ -39,64 +39,64 @@
         "src": "/work/yuwa-hair-world/desktop-1.webp",
         "kind": "desktop",
         "caption": "Home page",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "yuwa-hair-world-app-home",
         "src": "/work/yuwa-hair-world/app-home.webp",
         "kind": "phone",
         "caption": "Customer app: home",
-        "w": 640,
-        "h": 1422
+        "w": 1080,
+        "h": 2400
       },
       {
         "id": "yuwa-hair-world-desktop-2",
         "src": "/work/yuwa-hair-world/desktop-2.webp",
         "kind": "desktop",
         "caption": "Booking: choose a service",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "yuwa-hair-world-phone-1",
         "src": "/work/yuwa-hair-world/phone-1.webp",
         "kind": "phone",
         "caption": "Home on a phone",
-        "w": 640,
-        "h": 1385
+        "w": 1170,
+        "h": 2532
       },
       {
         "id": "yuwa-hair-world-desktop-3",
         "src": "/work/yuwa-hair-world/desktop-3.webp",
         "kind": "desktop",
         "caption": "Services and prices",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "yuwa-hair-world-app-looks",
         "src": "/work/yuwa-hair-world/app-looks.webp",
         "kind": "phone",
         "caption": "Customer app: lookbook",
-        "w": 640,
-        "h": 1422
+        "w": 1080,
+        "h": 2400
       },
       {
         "id": "yuwa-hair-world-desktop-4",
         "src": "/work/yuwa-hair-world/desktop-4.webp",
         "kind": "desktop",
         "caption": "Lookbook",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "yuwa-hair-world-app-book",
         "src": "/work/yuwa-hair-world/app-book.webp",
         "kind": "phone",
         "caption": "Customer app: booking",
-        "w": 640,
-        "h": 1422
+        "w": 1080,
+        "h": 2400
       }
     ],
     "links": {},
@@ -130,7 +130,8 @@
       "display": "fraunces",
       "body": "plus-jakarta-sans"
     },
-    "logo": "/work/logos/yuwa-hair-world.webp"
+    "logo": "/work/logos/yuwa-hair-world.webp",
+    "embed": ""
   },
   {
     "slug": "tbc-online",
@@ -160,40 +161,40 @@
         "src": "/work/tbc-online/store-1.webp",
         "kind": "plain",
         "caption": "Home",
-        "w": 720,
-        "h": 1280
+        "w": 1080,
+        "h": 1920
       },
       {
         "id": "tbc-online-store-2",
         "src": "/work/tbc-online/store-2.webp",
         "kind": "plain",
         "caption": "Messages on demand",
-        "w": 720,
-        "h": 1280
+        "w": 1080,
+        "h": 1920
       },
       {
         "id": "tbc-online-store-3",
         "src": "/work/tbc-online/store-3.webp",
         "kind": "plain",
         "caption": "Offline playback",
-        "w": 720,
-        "h": 1280
+        "w": 1080,
+        "h": 1920
       },
       {
         "id": "tbc-online-store-4",
         "src": "/work/tbc-online/store-4.webp",
         "kind": "plain",
         "caption": "Community groups",
-        "w": 720,
-        "h": 1280
+        "w": 1080,
+        "h": 1920
       },
       {
         "id": "tbc-online-store-5",
         "src": "/work/tbc-online/store-5.webp",
         "kind": "plain",
         "caption": "Live service",
-        "w": 720,
-        "h": 1280
+        "w": 1080,
+        "h": 1920
       }
     ],
     "links": {
@@ -226,7 +227,8 @@
       "display": "plus-jakarta-sans",
       "body": "plus-jakarta-sans"
     },
-    "logo": "/work/logos/tbc-online.webp"
+    "logo": "/work/logos/tbc-online.webp",
+    "embed": ""
   },
   {
     "slug": "airfree-geospatial",
@@ -256,48 +258,48 @@
         "src": "/work/airfree-geospatial/desktop-1.webp",
         "kind": "desktop",
         "caption": "Home page",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "airfree-geospatial-phone-1",
         "src": "/work/airfree-geospatial/phone-1.webp",
         "kind": "phone",
         "caption": "Home page on a phone",
-        "w": 640,
-        "h": 1385
+        "w": 1170,
+        "h": 2532
       },
       {
         "id": "airfree-geospatial-desktop-2",
         "src": "/work/airfree-geospatial/desktop-2.webp",
         "kind": "desktop",
         "caption": "Services",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "airfree-geospatial-phone-2",
         "src": "/work/airfree-geospatial/phone-2.webp",
         "kind": "phone",
         "caption": "Services on a phone",
-        "w": 640,
-        "h": 1385
+        "w": 1170,
+        "h": 2532
       },
       {
         "id": "airfree-geospatial-desktop-3",
         "src": "/work/airfree-geospatial/desktop-3.webp",
         "kind": "desktop",
         "caption": "Projects",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "airfree-geospatial-phone-3",
         "src": "/work/airfree-geospatial/phone-3.webp",
         "kind": "phone",
         "caption": "Projects on a phone",
-        "w": 640,
-        "h": 1385
+        "w": 1170,
+        "h": 2532
       }
     ],
     "links": {
@@ -328,7 +330,8 @@
       "display": "playfair-display",
       "body": "inter"
     },
-    "logo": "/work/logos/airfree-geospatial.webp"
+    "logo": "/work/logos/airfree-geospatial.webp",
+    "embed": "https://airfree-zeta.vercel.app/"
   },
   {
     "slug": "hebron-hotels",
@@ -359,48 +362,48 @@
         "src": "/work/hebron-hotels/desktop-1.webp",
         "kind": "desktop",
         "caption": "Home page",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1660
       },
       {
         "id": "hebron-hotels-phone-1",
         "src": "/work/hebron-hotels/phone-1.webp",
         "kind": "phone",
         "caption": "Home page on a phone",
-        "w": 640,
-        "h": 1385
+        "w": 1170,
+        "h": 2532
       },
       {
         "id": "hebron-hotels-desktop-2",
         "src": "/work/hebron-hotels/desktop-2.webp",
         "kind": "desktop",
-        "caption": "Booking",
-        "w": 1440,
-        "h": 900
+        "caption": "Rooms",
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "hebron-hotels-phone-2",
         "src": "/work/hebron-hotels/phone-2.webp",
         "kind": "phone",
-        "caption": "Booking on a phone",
-        "w": 640,
-        "h": 1385
+        "caption": "Rooms on a phone",
+        "w": 1170,
+        "h": 2532
       },
       {
         "id": "hebron-hotels-desktop-3",
         "src": "/work/hebron-hotels/desktop-3.webp",
         "kind": "desktop",
         "caption": "Events",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "hebron-hotels-phone-3",
         "src": "/work/hebron-hotels/phone-3.webp",
         "kind": "phone",
         "caption": "Events on a phone",
-        "w": 640,
-        "h": 1385
+        "w": 1170,
+        "h": 2532
       }
     ],
     "links": {
@@ -428,7 +431,8 @@
       "display": "cormorant-garamond",
       "body": "inter"
     },
-    "logo": "/work/logos/hebron-hotels.webp"
+    "logo": "/work/logos/hebron-hotels.webp",
+    "embed": ""
   },
   {
     "slug": "wayfarian",
@@ -456,24 +460,24 @@
         "src": "/work/wayfarian/app-home.webp",
         "kind": "phone",
         "caption": "Rider home: odometer and badges",
-        "w": 640,
-        "h": 1422
+        "w": 1080,
+        "h": 2400
       },
       {
         "id": "wayfarian-app-map",
-        "src": "/work/wayfarian/app-map.webp",
+        "src": "/work/wayfarian/app-ride.webp",
         "kind": "phone",
-        "caption": "Map and places",
-        "w": 640,
-        "h": 1422
+        "caption": "A finished ride",
+        "w": 1080,
+        "h": 2400
       },
       {
         "id": "wayfarian-app-log",
         "src": "/work/wayfarian/app-log.webp",
         "kind": "phone",
         "caption": "Journey log",
-        "w": 640,
-        "h": 1422
+        "w": 1080,
+        "h": 2400
       }
     ],
     "links": {
@@ -504,7 +508,8 @@
       "display": "overpass",
       "body": "overpass"
     },
-    "logo": "/work/logos/wayfarian.webp"
+    "logo": "/work/logos/wayfarian.webp",
+    "embed": ""
   },
   {
     "slug": "jo-education-consultant",
@@ -534,48 +539,48 @@
         "src": "/work/jo-education-consultant/desktop-1.webp",
         "kind": "desktop",
         "caption": "Home page",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "jo-education-consultant-phone-1",
         "src": "/work/jo-education-consultant/phone-1.webp",
         "kind": "phone",
         "caption": "Home page on a phone",
-        "w": 640,
-        "h": 1385
+        "w": 1170,
+        "h": 2532
       },
       {
         "id": "jo-education-consultant-desktop-2",
         "src": "/work/jo-education-consultant/desktop-2.webp",
         "kind": "desktop",
         "caption": "Professions",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "jo-education-consultant-phone-2",
         "src": "/work/jo-education-consultant/phone-2.webp",
         "kind": "phone",
         "caption": "Professions on a phone",
-        "w": 640,
-        "h": 1385
+        "w": 1170,
+        "h": 2532
       },
       {
         "id": "jo-education-consultant-desktop-3",
         "src": "/work/jo-education-consultant/desktop-3.webp",
         "kind": "desktop",
         "caption": "Readiness assessment",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "jo-education-consultant-phone-3",
         "src": "/work/jo-education-consultant/phone-3.webp",
         "kind": "phone",
         "caption": "Readiness assessment on a phone",
-        "w": 640,
-        "h": 1385
+        "w": 1170,
+        "h": 2532
       }
     ],
     "links": {
@@ -603,7 +608,8 @@
       "display": "manrope",
       "body": "manrope"
     },
-    "logo": "/work/logos/jo-education-consultant.webp"
+    "logo": "/work/logos/jo-education-consultant.webp",
+    "embed": ""
   },
   {
     "slug": "paringa-park-view",
@@ -633,48 +639,48 @@
         "src": "/work/paringa-park-view/desktop-1.webp",
         "kind": "desktop",
         "caption": "Home page",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "paringa-park-view-phone-1",
         "src": "/work/paringa-park-view/phone-1.webp",
         "kind": "phone",
         "caption": "Home page on a phone",
-        "w": 640,
-        "h": 1385
+        "w": 1170,
+        "h": 2532
       },
       {
         "id": "paringa-park-view-desktop-2",
         "src": "/work/paringa-park-view/desktop-2.webp",
         "kind": "desktop",
         "caption": "Our milk",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "paringa-park-view-phone-2",
         "src": "/work/paringa-park-view/phone-2.webp",
         "kind": "phone",
         "caption": "Our milk on a phone",
-        "w": 640,
-        "h": 1385
+        "w": 1170,
+        "h": 2532
       },
       {
         "id": "paringa-park-view-desktop-3",
         "src": "/work/paringa-park-view/desktop-3.webp",
         "kind": "desktop",
         "caption": "Farm tours",
-        "w": 1440,
-        "h": 900
+        "w": 2880,
+        "h": 1800
       },
       {
         "id": "paringa-park-view-phone-3",
         "src": "/work/paringa-park-view/phone-3.webp",
         "kind": "phone",
         "caption": "Farm tours on a phone",
-        "w": 640,
-        "h": 1385
+        "w": 1170,
+        "h": 2532
       }
     ],
     "links": {
@@ -701,6 +707,189 @@
       "display": "cormorant-garamond",
       "body": "inter"
     },
-    "logo": "/work/logos/paringa-park-view.webp"
+    "logo": "/work/logos/paringa-park-view.webp",
+    "embed": "https://paringaviewpark.com.au/"
+  },
+  {
+    "slug": "jenjay-foundation",
+    "title": "JenJay Foundation",
+    "client": "JenJay Foundation",
+    "kind": "Website + CMS",
+    "tags": [
+      "Web",
+      "Backend",
+      "Business systems"
+    ],
+    "industry": "Nonprofit",
+    "tagline": "A foundation’s public site, with the CMS its team edits it from.",
+    "overview": "JenJay Foundation is a nonprofit supporting underserved communities, including riverine settlements. The site presents its work, projects, events and news, and takes people to donate or get involved.",
+    "layout": "stack",
+    "stack": [
+      "Next.js",
+      "Prisma",
+      "PostgreSQL",
+      "Cloudflare R2"
+    ],
+    "palette": {
+      "bg": "#6e0d1f",
+      "fg": "#faf8f4",
+      "accent": "#c8861a",
+      "accent2": "#e8b75c"
+    },
+    "art": "contour",
+    "links": {
+      "live": "https://jenjayfoundation.org/"
+    },
+    "credit": {
+      "label": "Role to be confirmed",
+      "confirmed": false
+    },
+    "observed": [
+      "Pages for the foundation’s work, projects, events and news.",
+      "Donate and get-involved routes from the first screen."
+    ],
+    "design": [
+      "Photography of the communities served, warm paper ground, maroon and gold."
+    ],
+    "engineering": [
+      "Admin CMS behind a login, content in PostgreSQL, media served from private object storage."
+    ],
+    "hasRealVisuals": true,
+    "published": true,
+    "fonts": {
+      "display": "",
+      "body": ""
+    },
+    "logo": "/work/logos/jenjay-foundation.webp",
+    "embed": "",
+    "shots": [
+      {
+        "id": "jj-desktop-1",
+        "src": "/work/jenjay-foundation/desktop-1.webp",
+        "kind": "desktop",
+        "caption": "Home page",
+        "w": 2880,
+        "h": 1800
+      },
+      {
+        "id": "jj-desktop-2",
+        "src": "/work/jenjay-foundation/desktop-2.webp",
+        "kind": "desktop",
+        "caption": "What the foundation does",
+        "w": 2880,
+        "h": 1800
+      },
+      {
+        "id": "jj-phone-1",
+        "src": "/work/jenjay-foundation/phone-1.webp",
+        "kind": "phone",
+        "caption": "Home on a phone",
+        "w": 1170,
+        "h": 2532
+      },
+      {
+        "id": "jj-phone-2",
+        "src": "/work/jenjay-foundation/phone-2.webp",
+        "kind": "phone",
+        "caption": "Programmes on a phone",
+        "w": 1170,
+        "h": 2532
+      }
+    ]
+  },
+  {
+    "slug": "old-time-power-church",
+    "title": "Old Time Power Church",
+    "client": "Old Time Power Church",
+    "kind": "Website + CMS",
+    "tags": [
+      "Web",
+      "Backend"
+    ],
+    "industry": "Faith & Community",
+    "tagline": "Sermons, scripture and announcements, kept where they can be found again.",
+    "overview": "A church website built around the Word: a searchable sermon library with outlines and video, the day’s reading, announcements, and the service times a visitor needs.",
+    "layout": "showcase",
+    "stack": [
+      "React",
+      "Vite",
+      "Express",
+      "PostgreSQL",
+      "Cloudinary"
+    ],
+    "palette": {
+      "bg": "#0c0a09",
+      "fg": "#f4ece0",
+      "accent": "#d98a2b",
+      "accent2": "#f0c674"
+    },
+    "art": "horizon",
+    "links": {
+      "live": "https://oldtimepowerchurch.org/"
+    },
+    "credit": {
+      "label": "Role to be confirmed",
+      "confirmed": false
+    },
+    "observed": [
+      "Searchable sermon library with outlines linked to video.",
+      "Daily reading, service times and announcements."
+    ],
+    "design": [
+      "Dusk and candlelight photography under a high-contrast serif."
+    ],
+    "engineering": [
+      "Studio area for sermons, announcements, media and mailing lists."
+    ],
+    "hasRealVisuals": true,
+    "published": true,
+    "fonts": {
+      "display": "bodoni-moda",
+      "body": "inter-tight"
+    },
+    "logo": "/work/logos/old-time-power-church.webp",
+    "embed": "https://oldtimepowerchurch.org/",
+    "shots": [
+      {
+        "id": "otp-desktop-1",
+        "src": "/work/old-time-power-church/desktop-1.webp",
+        "kind": "desktop",
+        "caption": "Home page",
+        "w": 2880,
+        "h": 1800
+      },
+      {
+        "id": "otp-desktop-2",
+        "src": "/work/old-time-power-church/desktop-2.webp",
+        "kind": "desktop",
+        "caption": "Sermon library",
+        "w": 2880,
+        "h": 1800
+      },
+      {
+        "id": "otp-desktop-3",
+        "src": "/work/old-time-power-church/desktop-3.webp",
+        "kind": "desktop",
+        "caption": "About the house",
+        "w": 2880,
+        "h": 1800
+      },
+      {
+        "id": "otp-phone-1",
+        "src": "/work/old-time-power-church/phone-1.webp",
+        "kind": "phone",
+        "caption": "Home on a phone",
+        "w": 1170,
+        "h": 2532
+      },
+      {
+        "id": "otp-phone-2",
+        "src": "/work/old-time-power-church/phone-2.webp",
+        "kind": "phone",
+        "caption": "Sermons on a phone",
+        "w": 1170,
+        "h": 2532
+      }
+    ]
   }
 ]

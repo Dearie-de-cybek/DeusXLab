@@ -148,6 +148,27 @@ main {
   color: var(--hdr);
   transition: color 0.35s ease;
 }
+/* soft veil so page text does not collide with the logo and menu once scrolled */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -18px 0;
+  z-index: -1;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.header[data-scrolled]::before {
+  opacity: 1;
+}
+/* light lettering needs a darker veil: pale panels scroll under it */
+html[data-theme="dark"] .header::before {
+  background: linear-gradient(to bottom, oklch(17% 0.01 60 / 0.62) 40%, oklch(17% 0.01 60 / 0));
+}
 .brand {
   display: flex;
   align-items: flex-end;
@@ -228,7 +249,7 @@ html[data-theme="light"] .brand img {
 .menu-btn[aria-expanded="true"] span:last-child {
   transform: translateY(-4px) rotate(-45deg);
 }
-@media (max-width: 760px) {
+@media (max-width: 899px) {
   .chapter-label {
     display: none;
   }
@@ -287,6 +308,21 @@ html[data-theme="light"] .brand img {
   height: auto;
   opacity: 0;
   pointer-events: none;
+}
+.hero-lockup img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* over the star of the lockup image, measured from the artwork */
+.hero-lockup svg {
+  position: absolute;
+  left: 76.98%;
+  top: 1.82%;
+  width: 22.09%;
+  height: 59.9%;
+  color: #fff;
+  overflow: visible;
 }
 .hero-title {
   position: relative;
@@ -1367,6 +1403,31 @@ html.anim .brand-lab {
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 100svh;
+}
+/* home version of the /contact flow: the colour field stays visible above the live brief */
+.ct.ct-embed {
+  background: transparent;
+  color: var(--ink);
+}
+.ct-embed .pt-window {
+  min-height: 34svh;
+}
+.ct-embed .pt-window img {
+  width: min(52%, 340px);
+}
+.ct-embed .ct-panel {
+  flex: none;
+  grid-template-rows: 220px auto;
+  padding-top: 20px;
+  background: oklch(93.5% 0.022 88);
+}
+.ct-embed .ct-left {
+  justify-content: space-between;
+}
+.ct-embed .ct-flow {
+  align-content: center;
+  padding-top: 96px;
+  background: oklch(93.5% 0.022 88);
 }
 .pt-window {
   display: grid;
@@ -2829,4 +2890,461 @@ html.anim .brand-lab {
 .wl-media .dv-plain img {
   width: auto;
   height: 100%;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 899px) {
+  .ct-embed .pt-window {
+    min-height: 28svh;
+  }
+  .ct-embed .ct-flow {
+    padding-top: 40px;
+  }
+}
+/* a long list of choices stays short: two columns where the names fit, tight rows where they do not */
+@media (min-width: 600px) and (max-width: 899px) {
+  .ct-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 599px) {
+  .ct-grid {
+    gap: 6px;
+  }
+  .ct-grid .ct-opt {
+    padding: 10px 12px;
+    font-size: 0.95rem;
+  }
+}
+
+/* holds the wall's place until its code arrives */
+.wl-slot {
+  min-height: 100svh;
+}
+
+/* ---------- show frames: a tray, a bezel, a fine highlight and a shadow in the project's own colour ---------- */
+.cmp {
+  --shade: color-mix(in oklab, var(--bg, #14110f) 30%, #050403);
+}
+.cmp .dv-desk {
+  padding: 7px;
+  border-radius: 16px;
+  background: linear-gradient(165deg, #39332e, #14110f 34%, #0b0908);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 2px 6px color-mix(in oklab, var(--shade) 45%, transparent),
+    0 28px 48px -22px color-mix(in oklab, var(--shade) 75%, transparent),
+    0 70px 110px -46px var(--shade);
+}
+.cmp .dv-desk .dv-screen {
+  border-radius: 9px;
+  overflow: hidden;
+}
+.cmp .dv-phone {
+  padding: 6px;
+  border-radius: 36px;
+  background: linear-gradient(150deg, #5a534d, #14110f 22%, #0b0908 70%, #3a3430);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.18),
+    0 3px 8px color-mix(in oklab, var(--shade) 45%, transparent),
+    0 30px 44px -20px color-mix(in oklab, var(--shade) 80%, transparent),
+    0 64px 90px -38px var(--shade);
+}
+.cmp .dv-phone .dv-screen {
+  border-radius: 30px;
+}
+.cmp .dv-plain .dv-screen {
+  box-shadow: 0 40px 70px -30px var(--shade);
+}
+
+/* ---------- the stage ---------- */
+.cs-hero {
+  overflow: hidden;
+}
+.st {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(20px, 5vw, 84px) 0 clamp(36px, 7vw, 110px);
+  perspective: 1800px;
+}
+.st-back {
+  position: absolute;
+  inset: -12% calc(var(--gutter) * -1) -8%;
+  z-index: -1;
+}
+.st-art {
+  width: 100%;
+  height: 100%;
+  opacity: 0.55;
+  -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent);
+  mask-image: radial-gradient(closest-side, #000 25%, transparent);
+  translate: calc(var(--px, 0) * -26px) calc(var(--py, 0) * -18px);
+  transition: translate 0.6s var(--ease);
+}
+.st-back::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(48% 44% at 50% 40%, color-mix(in oklab, var(--ac2) 34%, transparent), transparent 70%),
+    radial-gradient(34% 30% at 76% 68%, color-mix(in oklab, var(--ac) 30%, transparent), transparent 72%);
+}
+/* grain keeps the large flat fields from looking like paint chips */
+.st-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.st-front {
+  position: relative;
+  transform: rotateX(calc(var(--py, 0) * -3deg)) rotateY(calc(var(--px, 0) * 4deg));
+  transition: transform 0.6s var(--ease);
+}
+
+/* each layout stands differently on it */
+.st .cmp-showcase {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3.8fr) minmax(0, 1fr);
+  gap: 0;
+  align-items: end;
+}
+.st .cmp-showcase .cmp-side {
+  position: relative;
+  z-index: 2;
+  width: 112%;
+  rotate: -5deg;
+  translate: 4% 9%;
+}
+.st .cmp-showcase .cmp-side + .cmp-side {
+  justify-self: end;
+  rotate: 5deg;
+  translate: -4% 3%;
+}
+.st .cmp-trio,
+.st .cmp-portrait {
+  gap: 0;
+  align-items: center;
+}
+.st .cmp-portrait .dv {
+  margin: 0;
+  rotate: -7deg;
+  translate: 9% 6%;
+}
+.st .cmp-portrait .dv:nth-child(2) {
+  position: relative;
+  z-index: 2;
+  rotate: 0deg;
+  translate: 0 -3%;
+  scale: 1.1;
+}
+.st .cmp-portrait .dv:nth-child(3) {
+  rotate: 7deg;
+  translate: -9% 6%;
+}
+.st .cmp-stack .dv-desk {
+  width: 86%;
+  transform-origin: 0 50%;
+  rotate: y 7deg;
+}
+.st .cmp-stack .cmp-stack-phone {
+  z-index: 2;
+  bottom: -9%;
+  right: 3%;
+  width: 22%;
+  rotate: 4deg;
+}
+.cmp-stack.cmp-flip .dv-desk {
+  justify-self: end;
+}
+.cmp-stack.cmp-flip .cmp-stack-phone {
+  right: auto;
+  left: 3%;
+}
+.st .cmp-stack.cmp-flip .dv-desk {
+  transform-origin: 100% 50%;
+  rotate: y -7deg;
+}
+.st .cmp-stack.cmp-flip .cmp-stack-phone {
+  right: auto;
+  left: 3%;
+  rotate: -4deg;
+}
+/* a full-width photograph becomes a framed window with the phone in front of it */
+.cmp-bleed {
+  position: relative;
+}
+.cmp-bleed-phone {
+  position: absolute;
+  right: 4%;
+  bottom: -8%;
+  width: 17%;
+  rotate: 4deg;
+}
+.cmp-bleed-phone .dv-phone {
+  width: 100%;
+}
+.cmp-bleed .cmp-bleed-phone img {
+  height: 100%;
+}
+.st .cmp-bleed > img {
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 60px 100px -40px var(--shade);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .st .dv,
+  .st .cmp-bleed > img {
+    animation: st-rise 1.1s var(--ease) 0.25s both;
+  }
+  .st .cmp-side .dv,
+  .st .cmp-stack-phone .dv,
+  .st .cmp-bleed-phone .dv,
+  .st .dv:nth-child(2) {
+    animation-delay: 0.42s;
+  }
+  .st .cmp-side + .cmp-side .dv,
+  .st .dv:nth-child(3) {
+    animation-delay: 0.56s;
+  }
+}
+@keyframes st-rise {
+  from {
+    opacity: 0;
+    transform: translateY(56px) scale(0.97);
+  }
+}
+@media (max-width: 599px) {
+  .st .cmp-showcase .cmp-side {
+    width: 128%;
+  }
+  .st .cmp-showcase .cmp-side + .cmp-side {
+    justify-self: end;
+  }
+}
+
+/* ---------- gallery: the project's colours carry the plates ---------- */
+.cs .gx {
+  --gx-bg: color-mix(in oklab, var(--bg) 24%, #0d0b0a);
+}
+.cs .gx-surface {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: 22px;
+  padding: clamp(20px, 3.6vw, 60px);
+  background:
+    radial-gradient(70% 60% at 50% 0%, color-mix(in oklab, var(--ac2) 26%, transparent), transparent 70%),
+    color-mix(in oklab, var(--bg) 62%, var(--gx-bg));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  --shade: color-mix(in oklab, var(--bg) 25%, #050403);
+}
+.cs .gx-plate:first-child .gx-surface {
+  background:
+    radial-gradient(60% 70% at 50% 8%, color-mix(in oklab, var(--ac2) 34%, transparent), transparent 70%),
+    var(--bg);
+  padding: clamp(24px, 6vw, 110px) clamp(20px, 7vw, 130px) 0;
+  overflow: hidden;
+}
+.cs .gx-plate:first-child .gx-surface .dv-desk {
+  border-radius: 16px 16px 0 0;
+  padding-bottom: 0;
+}
+.cs .gx-plate:nth-child(3n) .gx-surface {
+  background: radial-gradient(80% 70% at 80% 100%, color-mix(in oklab, var(--ac) 45%, transparent), transparent 70%), var(--gx-bg);
+}
+.cs .gx-cell:hover .gx-surface,
+.cs .gx-cell:focus-visible .gx-surface {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 0 0 1px var(--ac);
+}
+.gx .dv-desk {
+  padding: 7px;
+  border-radius: 16px;
+  background: linear-gradient(165deg, #39332e, #14110f 34%, #0b0908);
+  box-shadow: 0 50px 80px -34px var(--shade, #000);
+}
+.gx .dv-phone {
+  padding: 6px;
+  border-radius: 36px;
+  background: linear-gradient(150deg, #5a534d, #14110f 22%, #0b0908 70%, #3a3430);
+  box-shadow: 0 44px 64px -28px var(--shade, #000);
+}
+.gx .dv-phone .dv-screen {
+  border-radius: 30px;
+}
+
+/* ---------- home wall: each screen set into a card of its own colour ---------- */
+.wl-media {
+  box-sizing: border-box;
+  padding: calc(var(--cw) * 0.05);
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(80% 70% at 50% 0%, rgb(255 255 255 / 0.22), transparent 70%),
+    var(--bg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 26px 44px -30px color-mix(in oklab, var(--bg) 40%, #050403);
+}
+.wl-media .dv-phone {
+  height: calc(var(--cw) * 0.62);
+}
+.wl-media .dv-plain {
+  height: calc(var(--cw) * 0.62);
+}
+/* the phone of a mirrored pair stands beside the window, not over its headline */
+.st .cmp-stack.cmp-flip .dv-desk {
+  width: 80%;
+}
+.st .cmp-stack.cmp-flip .cmp-stack-phone {
+  left: 1%;
+  width: 20%;
+}
+
+/* ---------- live preview: the real site in a window ---------- */
+.lv {
+  padding: clamp(40px, 9vh, 110px) var(--gutter);
+  border-top: 1px solid color-mix(in oklab, var(--fg) 22%, transparent);
+  display: grid;
+  gap: 24px;
+  justify-items: center;
+}
+.lv-head {
+  width: min(100%, 1280px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+.lv-head h2 {
+  margin-right: auto;
+}
+.lv-modes {
+  display: flex;
+  border: 1px solid color-mix(in oklab, var(--fg) 45%, transparent);
+  border-radius: 999px;
+  padding: 3px;
+}
+.lv-modes button {
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 8px 16px;
+  border-radius: 999px;
+}
+.lv-modes button[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+.lv-window {
+  width: min(100%, 1280px);
+  padding: 8px;
+  border-radius: 18px;
+  background: linear-gradient(165deg, #39332e, #14110f 34%, #0b0908);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 60px 100px -46px color-mix(in oklab, var(--bg) 30%, #050403);
+}
+.lv-window.lv-phone {
+  width: min(100%, 390px);
+  border-radius: 44px;
+}
+.lv-view {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #0b0908;
+}
+.lv-phone .lv-view {
+  border-radius: 37px;
+}
+.lv-view iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  transform-origin: 0 0;
+  background: #fff;
+}
+.lv-poster {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.lv-poster img {
+  object-fit: cover;
+  object-position: top;
+}
+.lv-poster button {
+  position: relative;
+  border: 0;
+  border-radius: 999px;
+  padding: 16px 26px;
+  background: #f6f1e8;
+  color: #14110f;
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.6);
+  transition: transform 0.16s var(--ease);
+}
+.lv-poster button:active {
+  transform: scale(0.97);
+}
+
+/* ---------- our products: one panel each, in its own colours ---------- */
+.pr-list li.pr-panel {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 24px var(--gutter);
+  margin-bottom: clamp(20px, 3vw, 40px);
+  padding: clamp(28px, 4.5vw, 72px);
+  border: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+.pr-panel:nth-child(even) .pr-copy {
+  order: 2;
+}
+.pr-list li > .pr-copy {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  max-width: 44ch;
+}
+.pr-panel h3 {
+  font-size: clamp(2.2rem, 4.4vw, 4.4rem);
+}
+.pr-list li > .st {
+  display: block;
+  max-width: none;
+  padding: clamp(12px, 2vw, 32px) 0 clamp(28px, 4vw, 56px);
+}
+.pr-list li > .st .st-back {
+  inset: -18% -12%;
+}
+.pr-list li.pr-row {
+  grid-template-columns: 1fr;
+}
+@media (max-width: 899px) {
+  .pr-list li.pr-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pr-panel:nth-child(even) .pr-copy {
+    order: 0;
+  }
+}
+/* the light and grain fade out before the stage's own edges, so no rectangle shows */
+.st-back {
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
 }

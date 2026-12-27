@@ -23,6 +23,12 @@ export const FONT_IDS = [
   "dm-sans",
   "montserrat",
   "lora",
+  "outfit",
+  "archivo",
+  "bricolage-grotesque",
+  "bodoni-moda",
+  "inter-tight",
+  "geist",
 ] as const;
 export type FontId = (typeof FONT_IDS)[number];
 export type ShotKind = "desktop" | "phone" | "plain";
@@ -47,6 +53,8 @@ export type Project = {
   palette: { bg: string; fg: string; accent: string; accent2: string };
   /** The project's own mark, shown beside its name. */
   logo?: string;
+  /** Address shown running inside the project page. Only for sites that allow being framed. */
+  embed?: string;
   /** The project's own typefaces. Empty means the studio's. */
   fonts?: { display: FontId | ""; body: FontId | "" };
   art: ArtKind;

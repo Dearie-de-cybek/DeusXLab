@@ -1,7 +1,37 @@
 "use client";
 import { saveSiteAction } from "@/app/(admin)/admin/actions";
 import { SOCIAL_PLATFORMS, uid, type SiteSettings } from "@/lib/schema";
-import { Area, Rows, SaveBar, Section, Select, Text, Toggle, useDoc } from "./ui";
+import { FONT_IDS, LAYOUTS, type FontId } from "@/lib/content";
+import { fontName } from "@/lib/brand-fonts";
+import { ExtractColours, WheelField } from "./Brand";
+import { Area, ImageField, LayoutPicker, Rows, ShotsEditor, SaveBar, Section, Select, Text, Toggle, useDoc } from "./ui";
+import type { Product } from "@/lib/schema";
+
+const FACES = ["", ...FONT_IDS] as const;
+const faceName = (id: FontId | "") => (id ? fontName(id) : "Studio default");
+const PLAIN = { bg: "#14110f", fg: "#f3ece1", accent: "#f9b11f", accent2: "#e62091" };
+
+/** Logo, captures, colours and typefaces: the same controls a project has. */
+function ProductLook({ x, p }: { x: Product; p: (patch: Partial<Product>) => void }) {
+  const c = x.palette ?? PLAIN;
+  const fonts = x.fonts ?? { display: "" as const, body: "" as const };
+  const shots = x.shots ?? [];
+  const sources = [...(x.logo ? [{ src: x.logo, label: "Logo" }] : []), ...shots.map((s, i) => ({ src: s.src, label: s.caption || `Capture ${i + 1}` }))];
+  return (
+    <>
+      <ImageField label="Logo" value={x.logo ?? ""} onChange={(logo) => p({ logo })} />
+      <LayoutPicker value={x.layout ?? "trio"} options={LAYOUTS} onChange={(layout) => p({ layout })} />
+      <ShotsEditor shots={shots} onChange={(next) => p({ shots: next })} />
+      <ExtractColours sources={sources} onApply={(palette) => p({ palette })} />
+      <WheelField label="Background" value={c.bg} onChange={(bg) => p({ palette: { ...c, bg } })} />
+      <WheelField label="Text" value={c.fg} onChange={(fg) => p({ palette: { ...c, fg } })} />
+      <WheelField label="Accent" value={c.accent} onChange={(accent) => p({ palette: { ...c, accent } })} />
+      <WheelField label="Accent 2" value={c.accent2} onChange={(accent2) => p({ palette: { ...c, accent2 } })} />
+      <Select label="Heading typeface" value={fonts.display} options={FACES} onChange={(display) => p({ fonts: { ...fonts, display } })} hint={faceName(fonts.display)} />
+      <Select label="Text typeface" value={fonts.body} options={FACES} onChange={(body) => p({ fonts: { ...fonts, body } })} hint={faceName(fonts.body)} />
+    </>
+  );
+}
 
 type Mode = "navigation" | "footer" | "site" | "products" | "careers";
 
@@ -133,6 +163,7 @@ export default function SiteEditor({ initial, mode }: { initial: SiteSettings; m
                 <Area label="Description" value={x.description} onChange={(description) => p({ description })} maxLength={600} />
                 <Text label="Link" value={x.url} onChange={(url) => p({ url })} placeholder="https://…" mono />
                 <Toggle label="Visible" checked={x.visible} onChange={(visible) => p({ visible })} />
+                <ProductLook x={x} p={p} />
               </div>
             )}
           />
