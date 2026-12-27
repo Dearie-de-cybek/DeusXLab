@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   reactStrictMode: true,
-  images: { formats: ["image/avif", "image/webp"] },
+  images: { formats: ["image/avif", "image/webp"], qualities: [75, 90] },
   // Server routes read these at run time, so they must ship with the functions.
   outputFileTracingIncludes: { "/**": ["./data/*.json"], "/uploads/\\[name\\]": ["./data/uploads/**"] },
   experimental: { agentUpgrade: "security" },

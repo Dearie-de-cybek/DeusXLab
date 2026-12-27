@@ -6,11 +6,11 @@ import PlateArt from "./PlateArt";
 const host = (u?: string) => (u ? u.replace(/^https?:\/\//, "").replace(/\/$/, "") : "");
 
 /** Widths the screen needs, so a phone is never sent the desktop capture. */
-const SIZES = { phone: "(max-width: 760px) 44vw, 300px", wide: "(max-width: 760px) 92vw, (max-width: 1200px) 60vw, 760px" };
+const SIZES = { phone: "(max-width: 760px) 44vw, 300px", wide: "(max-width: 760px) 92vw, (max-width: 1200px) 72vw, 1100px" };
 
 /** One capture. Local files go through the image optimiser; a pasted external address is shown as it is. */
 function Pic({ shot, alt, priority, sizes }: { shot: Shot; alt: string; priority?: boolean; sizes: string }) {
-  return <Image src={shot.src} alt={alt} width={shot.w} height={shot.h} sizes={sizes} priority={priority} loading={priority ? undefined : "lazy"} unoptimized={/^(https?:)?\/\//.test(shot.src)} />;
+  return <Image src={shot.src} alt={alt} width={shot.w} height={shot.h} sizes={sizes} quality={90} priority={priority} loading={priority ? undefined : "lazy"} unoptimized={/^(https?:)?\/\//.test(shot.src)} />;
 }
 
 /** A real capture in a quiet frame: a browser bar for desktop, a bezel for phone, nothing for plain. */
@@ -102,6 +102,11 @@ export default function Composition({ p, priority = false }: { p: ProjectRecord;
     return (
       <div className="cmp cmp-bleed" style={style}>
         <Pic shot={s} alt={s.caption ? `${p.title} — ${s.caption}` : `${p.title} (${p.kind}) screenshot`} priority={priority} sizes="100vw" />
+        {desk[0] && phones[0] && (
+          <div className="cmp-bleed-phone">
+            <ShotFrame shot={phones[0]} p={p} />
+          </div>
+        )}
       </div>
     );
   }
@@ -116,9 +121,10 @@ export default function Composition({ p, priority = false }: { p: ProjectRecord;
         </div>
       );
   }
-  if (layout === "stack" && desk[0] && phones[0])
+  // landscape gets a phone too when there is one, standing on the other side from a stack
+  if ((layout === "stack" || layout === "landscape") && desk[0] && phones[0])
     return (
-      <div className="cmp cmp-stack" style={style}>
+      <div className={`cmp cmp-stack${layout === "landscape" ? " cmp-flip" : ""}`} style={style}>
         <ShotFrame shot={desk[0]} p={p} priority={priority} />
         <div className="cmp-stack-phone">
           <ShotFrame shot={phones[0]} p={p} />

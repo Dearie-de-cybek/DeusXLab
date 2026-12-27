@@ -1,6 +1,7 @@
 "use server";
 import { FONT_IDS, LAYOUTS, type FontId } from "@/lib/content";
 import { revalidatePath } from "next/cache";
+import { embedAddress, frameBlocker } from "@/lib/embed";
 import { redirect } from "next/navigation";
 import { endSession, requireAdmin } from "@/lib/auth";
 import type { SiteContent } from "@/lib/content";
@@ -163,6 +164,31 @@ export async function rollbackAction(sha: string): Promise<Result> {
 const font = (v: unknown): FontId | "" => (FONT_IDS.includes(v as FontId) ? (v as FontId) : "");
 const slugOk = (v: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v);
 
+/** Asks the site itself whether it may be shown inside a project page. */
+export async function checkEmbedAction(address: string): Promise<{ ok: boolean; message: string }> {
+  await requireAdmin();
+  let url = embedAddress(address);
+  if (!url) return { ok: false, message: "Use a public https address." };
+  try {
+    for (let hop = 0; hop < 4; hop++) {
+      const res = await fetch(url, { redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(8000) });
+      const to = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+      if (to) {
+        // every hop is checked again, so a redirect cannot lead somewhere private
+        url = embedAddress(new URL(to, url).href);
+        if (!url) return { ok: false, message: "It redirects to an address that cannot be used." };
+        continue;
+      }
+      if (!res.ok) return { ok: false, message: `The site answered ${res.status}.` };
+      const blocker = frameBlocker(res.headers);
+      return blocker ? { ok: false, message: `Cannot be embedded. ${blocker}` } : { ok: true, message: "This site can be embedded." };
+    }
+    return { ok: false, message: "Too many redirects." };
+  } catch {
+    return { ok: false, message: "The site did not answer." };
+  }
+}
+
 export async function saveProjectAction(input: ProjectRecord, originalSlug: string | null): Promise<Result> {
   const by = await requireAdmin();
   const slug = str(input.slug, 80).toLowerCase();
@@ -178,6 +204,7 @@ export async function saveProjectAction(input: ProjectRecord, originalSlug: stri
     tagline: str(input.tagline, 240),
     palette: { bg: color(input.palette.bg, "#14110f"), fg: color(input.palette.fg, "#f3ece1"), accent: color(input.palette.accent, "#f9b11f"), accent2: color(input.palette.accent2, "#e62091") },
     logo: input.logo ? cleanHref(input.logo) : "",
+    embed: embedAddress(input.embed),
     fonts: { display: font(input.fonts?.display), body: font(input.fonts?.body) },
     art: (["horizon", "graticule", "facade", "wave", "route", "contour"] as const).includes(input.art) ? input.art : "graticule",
     links: { ...(input.links.live ? { live: cleanHref(input.links.live) } : {}), ...(input.links.play ? { play: cleanHref(input.links.play) } : {}) },

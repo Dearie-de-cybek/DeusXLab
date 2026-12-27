@@ -144,6 +144,7 @@ export const defaultProject = (): Omit<ProjectRecord, "slug"> => ({
   palette: { bg: "#14110f", fg: "#f3ece1", accent: "#f9b11f", accent2: "#e62091" },
   art: "graticule",
   logo: "",
+    embed: "",
   fonts: { display: "", body: "" },
   links: {},
   credit: { label: "Role to be confirmed", confirmed: false },

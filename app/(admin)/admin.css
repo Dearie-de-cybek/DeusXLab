@@ -930,3 +930,8 @@
   align-items: center;
   gap: 8px;
 }
+
+.ad-check {
+  justify-self: start;
+  padding: 8px 14px;
+}
