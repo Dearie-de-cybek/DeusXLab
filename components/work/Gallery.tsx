@@ -6,7 +6,7 @@ import type { Shot } from "@/lib/content";
 import { ShotFrame } from "./Device";
 
 type Plate = { type: "lead" | "compare" | "pair" | "phones" | "solo"; shots: Shot[]; flip?: boolean };
-const isPhone = (s: Shot) => s.kind === "phone";
+const isPhone = (s: Shot) => s.kind === "phone" || s.h > s.w * 1.2;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**

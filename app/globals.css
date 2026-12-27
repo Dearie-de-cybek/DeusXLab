@@ -821,12 +821,7 @@ html.anim .brand-lab {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* quiet until it is the project you are pointing at */
-.wl-media img,
-.wl-media .dv-art-svg {
-  filter: saturate(0.45);
-  transition: filter 0.4s ease;
-}
+/* captures keep their true colours; the others fade when one project is pointed at */
 .wl-tile[data-hot] img,
 .wl-tile[data-hot] .dv-art-svg {
   filter: none;
@@ -1056,6 +1051,92 @@ html.anim .brand-lab {
   height: 100%;
   object-fit: cover;
   object-position: top;
+}
+.cmp-trio .dv-plain {
+  flex: 0 1 30%;
+  max-width: 300px;
+}
+.cmp-trio .dv-plain .dv-screen {
+  border-radius: 18px;
+}
+.cmp-showcase {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 4.4fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 2.5%;
+}
+.cmp-showcase > .dv-desk {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+}
+.cmp-showcase .cmp-side {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+}
+.cmp-showcase .cmp-side + .cmp-side {
+  grid-column: 3;
+}
+.cmp-showcase .cmp-side .dv-phone {
+  width: 100%;
+}
+.wl-media .cmp-showcase,
+.wl-media .cmp-trio {
+  height: 100%;
+}
+/* a project's mark sits on white so it reads on any brand colour */
+.mk {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 3px;
+  background: #fff;
+  border-radius: 6px;
+}
+.mk img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.mk-large {
+  width: 68px;
+  height: 68px;
+  padding: 9px;
+  border-radius: 16px;
+}
+.cs-title[data-brand] {
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+  font-weight: 600;
+}
+.cs-swatches,
+.cs-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  list-style: none;
+  padding: 0;
+}
+.cs-swatches li,
+.cs-faces li {
+  display: grid;
+  gap: 8px;
+}
+.cs-swatches i {
+  width: 96px;
+  height: 96px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in oklab, var(--fg) 25%, transparent);
+}
+.cs-faces {
+  margin-top: 28px;
+}
+.cs-faces b {
+  font-size: 4rem;
+  line-height: 1;
+  font-weight: 500;
 }
 .dv-art .dv-screen {
   display: block;
@@ -2734,4 +2815,18 @@ html.anim .brand-lab {
     padding: 5px 0;
     margin: -5px 0;
   }
+}
+
+/* upright store art on the wall is held to the same height as a phone */
+.wl-media .dv-plain {
+  height: calc(var(--cw) * 0.72);
+  min-height: 0;
+}
+.wl-media .dv-plain .dv-screen {
+  height: 100%;
+  border-radius: 10px;
+}
+.wl-media .dv-plain img {
+  width: auto;
+  height: 100%;
 }

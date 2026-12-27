@@ -7,6 +7,8 @@ import Composition from "@/components/work/Device";
 import Gallery from "@/components/work/Gallery";
 import Reveal from "@/components/work/Reveal";
 import SetTheme from "@/components/SetTheme";
+import Mark from "@/components/work/Mark";
+import { brandFont, fontName } from "@/lib/brand-fonts";
 import { TLink } from "@/components/PageTransition";
 
 export async function generateStaticParams() {
@@ -73,17 +75,21 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
   let n = 0;
   const num = () => String(++n).padStart(2, "0");
 
+  const display = brandFont(p.fonts?.display);
+  const faces = [...new Set([p.fonts?.display, p.fonts?.body])].filter((f) => f !== undefined && f !== "");
+
   return (
-    <article className="cs" style={{ "--bg": c.bg, "--fg": c.fg, "--ac": c.accent, "--ac2": c.accent2 } as React.CSSProperties}>
+    <article className="cs" style={{ "--bg": c.bg, "--fg": c.fg, "--ac": c.accent, "--ac2": c.accent2, ...brandFont(p.fonts?.body) } as React.CSSProperties}>
       <SetTheme theme={isLight(c.bg) ? "light" : "dark"} label={p.industry || p.kind} />
       <JsonLd data={ld} />
 
       <header className="cs-hero">
         <div className="cs-hero-copy">
+          <Mark p={p} large />
           <p className="mono cs-eyebrow">
             {String(i + 1).padStart(2, "0")} / {p.industry || p.kind} / {p.kind}
           </p>
-          <h1 className="cs-title">
+          <h1 className="cs-title" data-brand={p.fonts?.display || undefined} style={display}>
             <span className="mask">
               <span>{p.title}</span>
             </span>
@@ -136,6 +142,27 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
             </div>
           )}
         </dl>
+      </Section>
+
+      <Section n={num()} title="Brand">
+        <ul className="cs-swatches">
+          {[c.bg, c.fg, c.accent, c.accent2].map((hex, k) => (
+            <li key={`${hex}-${k}`}>
+              <i style={{ background: hex }} />
+              <span className="mono">{hex}</span>
+            </li>
+          ))}
+        </ul>
+        {faces.length > 0 && (
+          <ul className="cs-faces">
+            {faces.map((f) => (
+              <li key={f}>
+                <b style={brandFont(f)}>Aa</b>
+                <span className="mono">{fontName(f)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </Section>
 
       <Section n={num()} title="The challenge">

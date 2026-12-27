@@ -4,10 +4,16 @@ import { useState } from "react";
 import { deleteProjectAction, saveProjectAction } from "@/app/(admin)/admin/actions";
 import { defaultProject, type ProjectRecord } from "@/lib/schema";
 import Composition from "@/components/work/Device";
-import { Area, ColorField, SaveBar, ShotsEditor, Section, Select, StringList, TagInput, Text, Toggle, useDoc } from "./ui";
+import { FONT_IDS, LAYOUTS, type FontId } from "@/lib/content";
+import { brandFont, fontName } from "@/lib/brand-fonts";
+import { contrast } from "@/lib/palette";
+import Mark from "@/components/work/Mark";
+import { ExtractColours, WheelField } from "./Brand";
+import { Area, ImageField, LayoutPicker, SaveBar, ShotsEditor, Section, Select, StringList, TagInput, Text, Toggle, useDoc } from "./ui";
 
 const KINDS = ["Website", "Website + CMS", "Mobile app", "Platform"] as const;
-const LAYOUTS = ["landscape", "portrait", "bleed", "stack"] as const;
+const FONT_OPTIONS = ["", ...FONT_IDS] as const;
+const faceName = (id: FontId | "") => (id ? fontName(id) : "Studio default");
 const INDUSTRIES = ["FinTech", "Hospitality", "Education", "Travel", "Business Systems", "Geospatial", "Beauty & Wellness", "Faith & Community", "Agriculture"];
 const ARTS = ["horizon", "graticule", "facade", "wave", "route", "contour"] as const;
 const TAGS = ["Web", "Mobile", "FinTech", "Backend", "Business systems", "Integration", "Security/Audit", "Cloud", "Next.js"];
@@ -26,6 +32,8 @@ export default function ProjectEditor({ initial, isNew }: { initial: ProjectReco
   const { doc, update, dirty, savedAt, error, pending, save } = useDoc<ProjectRecord>(initial ?? { ...defaultProject(), slug: "" });
   const set = (patch: Partial<ProjectRecord>) => update((d) => ({ ...d, ...patch }));
   const c = doc.palette;
+  const fonts = doc.fonts ?? { display: "", body: "" };
+  const sources = [...(doc.logo ? [{ src: doc.logo, label: "Logo" }] : []), ...doc.shots.map((s, i) => ({ src: s.src, label: s.caption || `Capture ${i + 1}` }))];
 
   return (
     <div className="ad-split">
@@ -65,15 +73,20 @@ export default function ProjectEditor({ initial, isNew }: { initial: ProjectReco
         </Section>
 
         <Section title="Captures" note="Real screenshots of the product. They replace the abstract artwork on the home page, the archive and the case study.">
-          <Select label="Layout" value={doc.layout} options={LAYOUTS} onChange={(layout) => set({ layout })} hint="landscape: one wide browser frame. portrait: phones side by side. bleed: edge-to-edge screenshot. stack: browser frame with a phone overlapping. Vary neighbours for rhythm." />
+          <LayoutPicker value={doc.layout} options={LAYOUTS} onChange={(layout) => set({ layout })} />
           <ShotsEditor shots={doc.shots} onChange={(shots) => set({ shots })} />
         </Section>
 
         <Section title="Look" note="Each project carries its own colour world. The site chrome stays DeusX.">
-          <ColorField label="Background" value={c.bg} onChange={(bg) => set({ palette: { ...c, bg } })} />
-          <ColorField label="Text" value={c.fg} onChange={(fg) => set({ palette: { ...c, fg } })} />
-          <ColorField label="Accent" value={c.accent} onChange={(accent) => set({ palette: { ...c, accent } })} />
-          <ColorField label="Accent 2" value={c.accent2} onChange={(accent2) => set({ palette: { ...c, accent2 } })} />
+          <ImageField label="Logo" value={doc.logo ?? ""} onChange={(logo) => set({ logo })} />
+          <ExtractColours sources={sources} onApply={(palette) => set({ palette })} />
+          <WheelField label="Background" value={c.bg} onChange={(bg) => set({ palette: { ...c, bg } })} />
+          <WheelField label="Text" value={c.fg} onChange={(fg) => set({ palette: { ...c, fg } })} />
+          <WheelField label="Accent" value={c.accent} onChange={(accent) => set({ palette: { ...c, accent } })} />
+          <WheelField label="Accent 2" value={c.accent2} onChange={(accent2) => set({ palette: { ...c, accent2 } })} />
+          {/^#[0-9a-f]{6}$/i.test(c.bg) && /^#[0-9a-f]{6}$/i.test(c.fg) && contrast(c.fg, c.bg) < 4.5 && <p className="ad-field ad-wide mono ad-draft">Text on this background is hard to read (below 4.5:1).</p>}
+          <Select label="Heading typeface" value={fonts.display} options={FONT_OPTIONS} onChange={(display) => set({ fonts: { ...fonts, display } })} />
+          <Select label="Text typeface" value={fonts.body} options={FONT_OPTIONS} onChange={(body) => set({ fonts: { ...fonts, body } })} hint={`Heading: ${faceName(fonts.display)}. Text: ${faceName(fonts.body)}.`} />
           <Select label="Placeholder artwork" value={doc.art} options={ARTS} onChange={(art) => set({ art })} />
           <Toggle label="Real captures live elsewhere" checked={doc.hasRealVisuals} onChange={(hasRealVisuals) => set({ hasRealVisuals })} hint="Hides the 'Placeholder artwork' label without captures. Captures hide it automatically." />
         </Section>
@@ -136,14 +149,24 @@ export default function ProjectEditor({ initial, isNew }: { initial: ProjectReco
 
       <aside className="ad-preview" aria-label="Live preview">
         <p className="mono">Live preview</p>
+        <p className="mono">Home tile</p>
+        <div className="ad-tile">
+          <Composition p={{ ...doc, layout: "landscape", shots: doc.shots.slice(0, 1) }} />
+          <span>
+            <Mark p={doc} />
+            <b style={brandFont(fonts.display)}>{doc.title || "Untitled project"}</b>
+          </span>
+        </div>
+        <p className="mono">Project page</p>
         <div className="ad-stagebox" style={{ background: c.bg, color: c.fg }}>
           <Composition p={doc} />
         </div>
-        <div className="ad-opener" style={{ background: c.bg, color: c.fg }}>
+        <div className="ad-opener" style={{ background: c.bg, color: c.fg, ...brandFont(fonts.body) }}>
+          <Mark p={doc} large />
           <p className="mono">
             {doc.kind} / {doc.client || "Client"}
           </p>
-          <h3>{doc.title || "Untitled project"}</h3>
+          <h3 style={brandFont(fonts.display)}>{doc.title || "Untitled project"}</h3>
           <p>{doc.tagline || "Tagline appears here."}</p>
           <span className="ad-swatches" aria-hidden="true">
             <i style={{ background: c.accent }} />

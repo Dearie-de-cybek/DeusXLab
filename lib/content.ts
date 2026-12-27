@@ -6,7 +6,25 @@
 
 export type ArtKind = "horizon" | "graticule" | "facade" | "wave" | "route" | "contour";
 /** How a project's screenshots are composed in the editorial layout. */
-export type Layout = "landscape" | "portrait" | "bleed" | "stack";
+export const LAYOUTS = ["landscape", "portrait", "bleed", "stack", "trio", "showcase"] as const;
+export type Layout = (typeof LAYOUTS)[number];
+/** Typefaces a project can be set in. Each one has a loader in lib/brand-fonts.ts. */
+export const FONT_IDS = [
+  "fraunces",
+  "league-gothic",
+  "plus-jakarta-sans",
+  "instrument-serif",
+  "playfair-display",
+  "inter",
+  "cormorant-garamond",
+  "manrope",
+  "overpass",
+  "space-grotesk",
+  "dm-sans",
+  "montserrat",
+  "lora",
+] as const;
+export type FontId = (typeof FONT_IDS)[number];
 export type ShotKind = "desktop" | "phone" | "plain";
 export type Shot = { id: string; src: string; kind: ShotKind; caption: string; w: number; h: number };
 
@@ -27,6 +45,10 @@ export type Project = {
   stack: string[];
   /** Approximate, taken from first-screen renders / store art. Replace with brand tokens when supplied. */
   palette: { bg: string; fg: string; accent: string; accent2: string };
+  /** The project's own mark, shown beside its name. */
+  logo?: string;
+  /** The project's own typefaces. Empty means the studio's. */
+  fonts?: { display: FontId | ""; body: FontId | "" };
   art: ArtKind;
   /** Real captures. The first one is the hero. Abstract artwork shows when there are none. */
   shots: Shot[];

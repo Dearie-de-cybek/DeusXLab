@@ -2,6 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { ProjectRecord } from "@/lib/schema";
+import { brandFont } from "@/lib/brand-fonts";
+import Mark from "./Mark";
 import { TLink } from "../PageTransition";
 import { ShotFrame, PhoneArt } from "./Device";
 
@@ -227,7 +229,8 @@ export default function Wall({ projects }: { projects: ProjectRecord[] }) {
               >
                 <div className="wl-media">{shot ? <ShotFrame shot={shot} p={p} sizes={shot.kind === "phone" ? "(max-width: 760px) 160px, 240px" : "(max-width: 760px) 340px, 520px"} /> : <PhoneArt p={p} />}</div>
                 <div className="wl-label">
-                  <b>{p.title}</b>
+                  <Mark p={p} />
+                  <b style={brandFont(p.fonts?.display)}>{p.title}</b>
                   <span className="mono">{p.industry || p.kind}</span>
                 </div>
               </TLink>
@@ -248,7 +251,9 @@ export default function Wall({ projects }: { projects: ProjectRecord[] }) {
             >
               {shown ? (
                 <>
-                  <p className="wl-name">{shown.title}</p>
+                  <p className="wl-name" style={brandFont(shown.fonts?.display)}>
+                    {shown.title}
+                  </p>
                   <p>{shown.tagline}</p>
                 </>
               ) : (

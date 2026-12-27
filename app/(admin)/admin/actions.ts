@@ -1,4 +1,5 @@
 "use server";
+import { FONT_IDS, LAYOUTS, type FontId } from "@/lib/content";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { endSession, requireAdmin } from "@/lib/auth";
@@ -159,6 +160,7 @@ export async function rollbackAction(sha: string): Promise<Result> {
   return onGitHub((g) => g.rollback(sha, `content: roll back to ${sha.slice(0, 7)} (admin: ${by})`));
 }
 
+const font = (v: unknown): FontId | "" => (FONT_IDS.includes(v as FontId) ? (v as FontId) : "");
 const slugOk = (v: string) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v);
 
 export async function saveProjectAction(input: ProjectRecord, originalSlug: string | null): Promise<Result> {
@@ -175,6 +177,8 @@ export async function saveProjectAction(input: ProjectRecord, originalSlug: stri
     tags: list(input.tags, 8),
     tagline: str(input.tagline, 240),
     palette: { bg: color(input.palette.bg, "#14110f"), fg: color(input.palette.fg, "#f3ece1"), accent: color(input.palette.accent, "#f9b11f"), accent2: color(input.palette.accent2, "#e62091") },
+    logo: input.logo ? cleanHref(input.logo) : "",
+    fonts: { display: font(input.fonts?.display), body: font(input.fonts?.body) },
     art: (["horizon", "graticule", "facade", "wave", "route", "contour"] as const).includes(input.art) ? input.art : "graticule",
     links: { ...(input.links.live ? { live: cleanHref(input.links.live) } : {}), ...(input.links.play ? { play: cleanHref(input.links.play) } : {}) },
     credit: { label: str(input.credit.label, 160), confirmed: Boolean(input.credit.confirmed) },
@@ -183,7 +187,7 @@ export async function saveProjectAction(input: ProjectRecord, originalSlug: stri
     engineering: list(input.engineering),
     industry: str(input.industry, 60),
     overview: str(input.overview, 800),
-    layout: (["landscape", "portrait", "bleed", "stack"] as const).includes(input.layout) ? input.layout : "landscape",
+    layout: LAYOUTS.includes(input.layout) ? input.layout : "landscape",
     stack: list(input.stack, 16),
     shots: (Array.isArray(input.shots) ? input.shots : []).slice(0, 16).map((s) => {
       const kind = (["desktop", "phone", "plain"] as const).includes(s.kind) ? s.kind : "plain";
