@@ -439,8 +439,8 @@
       "Mobile"
     ],
     "industry": "Travel",
-    "tagline": "A travel diary that maps where you have been.",
-    "overview": "A travel diary app. Travellers keep a journal per trip, attach photos, pin places on a map and keep trip details such as dates, weather and expenses.",
+    "tagline": "Record every ride, alone or together, and relive it on the map.",
+    "overview": "A ride-tracking app for riders and small groups. It records distance, time and speed, keeps a journey log, maps fuel, food and places to stay, and lets a group see each other live on the way.",
     "layout": "trio",
     "stack": [],
     "palette": {
@@ -484,16 +484,19 @@
       "confirmed": false
     },
     "observed": [
-      "Journals per trip with photos, daily entries and personal reflections.",
-      "Automatic or manual location pins mapped across a trip.",
-      "Trip details such as dates, weather and expenses.",
-      "Optional cloud sync across devices."
+      "Ride recording with distance, time on the road, average and top speed, and an odometer.",
+      "Journey log of solo and group rides, with photos kept by ride.",
+      "Map of fuel, food, stays and saved memories.",
+      "Group rides with live positions of the riders who opt in.",
+      "Weekly quests, streaks, badges, levels and leaderboards."
     ],
     "design": [
-      "Gold-and-navy compass mark; map-led screens with a clean, distraction-free layout."
+      "Amber and warm ink, set in Overpass, with road-sign shapes and an odometer as the home figure."
     ],
     "engineering": [
-      "Location capture, media attachments and optional cloud sync."
+      "Recording works offline and uploads when the connection returns.",
+      "Ride statistics are computed on the server from the recorded points, not trusted from the phone.",
+      "Live group positions are sent over sockets and are not stored."
     ],
     "hasRealVisuals": true,
     "published": true,
