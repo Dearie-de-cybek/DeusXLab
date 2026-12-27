@@ -833,3 +833,100 @@
   color: var(--red);
   padding: 10px 0;
 }
+
+.ad-swatch {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 8px;
+  border: 1px solid rgb(128 128 128 / 0.5);
+  cursor: pointer;
+}
+.ad-wheelbox {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding-top: 8px;
+}
+.ad-wheel {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  cursor: crosshair;
+  touch-action: none;
+}
+.ad-wheel i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+}
+.ad-wheelbox input[type="range"] {
+  appearance: none;
+  width: 168px;
+  height: 12px;
+  border-radius: 6px;
+}
+.ad-found {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ad-found i {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgb(128 128 128 / 0.5);
+}
+.ad-logo {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 8px;
+}
+.ad-layouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ad-layouts button {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 8px;
+  color: inherit;
+  background: none;
+  border: 1px solid rgb(128 128 128 / 0.35);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ad-layouts button[aria-checked="true"] {
+  border-color: currentColor;
+  box-shadow: 0 0 0 1px currentColor;
+}
+.ad-layouts svg {
+  width: 64px;
+  height: 48px;
+  fill: currentColor;
+  opacity: 0.6;
+}
+.ad-tile {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: #e9e6dc;
+  color: #14110f;
+  border-radius: 8px;
+}
+.ad-tile > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

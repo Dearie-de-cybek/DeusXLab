@@ -112,6 +112,74 @@ export function ColorField({ label, value, onChange }: { label: string; value: s
   );
 }
 
+/** One uploaded image, such as a logo. */
+export function ImageField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  return (
+    <Field label={label}>
+      <span className="ad-color">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {value && <img className="ad-logo" src={value} alt="" />}
+        <input
+          type="file"
+          aria-label={label}
+          accept="image/jpeg,image/png,image/webp,image/avif"
+          disabled={busy}
+          onChange={async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            setBusy(true);
+            setErr("");
+            try {
+              onChange(await upload(file));
+            } catch (x) {
+              setErr(x instanceof Error ? x.message : "Upload failed.");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        />
+        {value && (
+          <button type="button" className="ad-btn" onClick={() => onChange("")}>
+            Remove
+          </button>
+        )}
+      </span>
+      {err && <small className="ad-err">{err}</small>}
+    </Field>
+  );
+}
+
+/** Layouts as small drawings. Each block is a screen: wide is a browser, tall is a phone. */
+const SKETCH: Record<string, [number, number, number, number][]> = {
+  landscape: [[8, 8, 48, 32]],
+  portrait: [[14, 8, 16, 34], [34, 4, 16, 34]],
+  bleed: [[0, 0, 64, 48]],
+  stack: [[4, 8, 46, 30], [44, 16, 15, 30]],
+  trio: [[6, 8, 15, 32], [25, 8, 15, 32], [44, 8, 15, 32]],
+  showcase: [[2, 14, 11, 26], [16, 8, 32, 28], [51, 14, 11, 26]],
+};
+export function LayoutPicker<T extends string>({ value, options, onChange }: { value: T; options: readonly T[]; onChange: (v: T) => void }) {
+  return (
+    <div className="ad-field ad-wide">
+      <span className="mono">Layout</span>
+      <span className="ad-layouts" role="radiogroup" aria-label="Layout">
+        {options.map((o) => (
+          <button type="button" role="radio" aria-checked={o === value} key={o} onClick={() => onChange(o)}>
+            <svg viewBox="0 0 64 48" aria-hidden="true">
+              {(SKETCH[o] ?? []).map(([x, y, w, h], i) => (
+                <rect key={i} x={x} y={y} width={w} height={h} rx={2} />
+              ))}
+            </svg>
+            <span className="mono">{o}</span>
+          </button>
+        ))}
+      </span>
+    </div>
+  );
+}
+
 export function Select<T extends string>({ label, value, options, onChange, hint }: { label: string; value: T; options: readonly T[]; onChange: (v: T) => void; hint?: string }) {
   return (
     <Field label={label} hint={hint}>

@@ -58,6 +58,7 @@ export function PhoneArt({ p }: { p: ProjectRecord }) {
  * Composes a project's captures according to its layout, so no two neighbouring projects look alike.
  *  landscape: one wide browser frame.   portrait: phones side by side.
  *  bleed: an edge-to-edge screenshot.   stack: a browser frame with a phone overlapping it.
+ *  trio: three upright screens.         showcase: a browser frame between two phones.
  */
 export default function Composition({ p, priority = false }: { p: ProjectRecord; priority?: boolean }) {
   const desk = p.shots.filter((s) => s.kind !== "phone");
@@ -73,6 +74,29 @@ export default function Composition({ p, priority = false }: { p: ProjectRecord;
     );
 
   const layout = p.layout;
+  if (layout === "trio") {
+    // store art is "plain" but just as upright as a phone capture
+    const tall = p.shots.filter((s) => s.kind === "phone" || s.h > s.w * 1.2).slice(0, 3);
+    if (tall.length)
+      return (
+        <div className="cmp cmp-portrait cmp-trio" style={style}>
+          {tall.map((s, i) => (
+            <ShotFrame key={s.id} shot={s} p={p} priority={priority && i === 0} />
+          ))}
+        </div>
+      );
+  }
+  if (layout === "showcase" && desk[0] && phones.length)
+    return (
+      <div className="cmp cmp-showcase" style={style}>
+        <ShotFrame shot={desk[0]} p={p} priority={priority} />
+        {phones.slice(0, 2).map((s) => (
+          <div key={s.id} className="cmp-side">
+            <ShotFrame shot={s} p={p} />
+          </div>
+        ))}
+      </div>
+    );
   if (layout === "bleed" && (desk[0] || phones[0])) {
     const s = desk[0] ?? phones[0];
     return (

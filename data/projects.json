@@ -14,7 +14,7 @@
     "industry": "Beauty & Wellness",
     "tagline": "A braiding studio's website, booking engine, CRM and two phone apps, run as one system.",
     "overview": "Yuwa Hair World is a hair and beauty studio in Adelaide. DeusX built the website clients book through, the CRM the studio runs from, a customer app, and a staff app. All four share one booking and payment engine.",
-    "layout": "stack",
+    "layout": "showcase",
     "stack": [
       "Next.js",
       "TypeScript",
@@ -43,6 +43,22 @@
         "h": 900
       },
       {
+        "id": "yuwa-hair-world-app-home",
+        "src": "/work/yuwa-hair-world/app-home.webp",
+        "kind": "phone",
+        "caption": "Customer app: home",
+        "w": 640,
+        "h": 1422
+      },
+      {
+        "id": "yuwa-hair-world-desktop-2",
+        "src": "/work/yuwa-hair-world/desktop-2.webp",
+        "kind": "desktop",
+        "caption": "Booking: choose a service",
+        "w": 1440,
+        "h": 900
+      },
+      {
         "id": "yuwa-hair-world-phone-1",
         "src": "/work/yuwa-hair-world/phone-1.webp",
         "kind": "phone",
@@ -51,28 +67,36 @@
         "h": 1385
       },
       {
-        "id": "yuwa-hair-world-desktop-2",
-        "src": "/work/yuwa-hair-world/desktop-2.webp",
+        "id": "yuwa-hair-world-desktop-3",
+        "src": "/work/yuwa-hair-world/desktop-3.webp",
         "kind": "desktop",
-        "caption": "Lookbook and statement",
+        "caption": "Services and prices",
         "w": 1440,
         "h": 900
       },
       {
-        "id": "yuwa-hair-world-phone-booking",
-        "src": "/work/yuwa-hair-world/phone-booking.webp",
+        "id": "yuwa-hair-world-app-looks",
+        "src": "/work/yuwa-hair-world/app-looks.webp",
         "kind": "phone",
-        "caption": "Booking: choose a service",
+        "caption": "Customer app: lookbook",
         "w": 640,
-        "h": 1385
+        "h": 1422
       },
       {
-        "id": "yuwa-hair-world-booking-desktop",
-        "src": "/work/yuwa-hair-world/booking-desktop.webp",
+        "id": "yuwa-hair-world-desktop-4",
+        "src": "/work/yuwa-hair-world/desktop-4.webp",
         "kind": "desktop",
-        "caption": "Booking on desktop",
+        "caption": "Lookbook",
         "w": 1440,
         "h": 900
+      },
+      {
+        "id": "yuwa-hair-world-app-book",
+        "src": "/work/yuwa-hair-world/app-book.webp",
+        "kind": "phone",
+        "caption": "Customer app: booking",
+        "w": 640,
+        "h": 1422
       }
     ],
     "links": {},
@@ -101,7 +125,12 @@
       "Uploaded photos are resized and have location data removed. Client details can be erased on request."
     ],
     "hasRealVisuals": true,
-    "published": true
+    "published": true,
+    "fonts": {
+      "display": "fraunces",
+      "body": "plus-jakarta-sans"
+    },
+    "logo": "/work/logos/yuwa-hair-world.webp"
   },
   {
     "slug": "tbc-online",
@@ -116,16 +145,57 @@
     "industry": "Faith & Community",
     "tagline": "A church in your pocket: sermons, live service, devotional, groups and giving.",
     "overview": "The Beacon Centre's church app. Members watch and listen on demand, join the live service, read the daily devotional, find a group and give, without needing an account. Published on Google Play by DeusX Labs.",
-    "layout": "portrait",
+    "layout": "trio",
     "stack": [],
     "palette": {
-      "bg": "#0b2b27",
-      "fg": "#e6f2ee",
-      "accent": "#2fbfa8",
-      "accent2": "#f2674f"
+      "bg": "#12100f",
+      "fg": "#f3f1ec",
+      "accent": "#41bbac",
+      "accent2": "#cb3ca0"
     },
     "art": "wave",
-    "shots": [],
+    "shots": [
+      {
+        "id": "tbc-online-store-1",
+        "src": "/work/tbc-online/store-1.webp",
+        "kind": "plain",
+        "caption": "Home",
+        "w": 720,
+        "h": 1280
+      },
+      {
+        "id": "tbc-online-store-2",
+        "src": "/work/tbc-online/store-2.webp",
+        "kind": "plain",
+        "caption": "Messages on demand",
+        "w": 720,
+        "h": 1280
+      },
+      {
+        "id": "tbc-online-store-3",
+        "src": "/work/tbc-online/store-3.webp",
+        "kind": "plain",
+        "caption": "Offline playback",
+        "w": 720,
+        "h": 1280
+      },
+      {
+        "id": "tbc-online-store-4",
+        "src": "/work/tbc-online/store-4.webp",
+        "kind": "plain",
+        "caption": "Community groups",
+        "w": 720,
+        "h": 1280
+      },
+      {
+        "id": "tbc-online-store-5",
+        "src": "/work/tbc-online/store-5.webp",
+        "kind": "plain",
+        "caption": "Live service",
+        "w": 720,
+        "h": 1280
+      }
+    ],
     "links": {
       "play": "https://play.google.com/store/apps/details?id=org.thebeaconcentre.app"
     },
@@ -150,8 +220,13 @@
       "Passcode-based sign-in in place of passwords.",
       "Offline download and playback of messages."
     ],
-    "hasRealVisuals": false,
-    "published": true
+    "hasRealVisuals": true,
+    "published": true,
+    "fonts": {
+      "display": "plus-jakarta-sans",
+      "body": "plus-jakarta-sans"
+    },
+    "logo": "/work/logos/tbc-online.webp"
   },
   {
     "slug": "airfree-geospatial",
@@ -166,12 +241,12 @@
     "industry": "Geospatial",
     "tagline": "A geospatial company site, and the CMS the client runs it with.",
     "overview": "Airfree Geospatial is an Australian geospatial company. The project pairs its public website with a custom CMS, so the client edits pages, services, projects and the newsletter without a developer.",
-    "layout": "landscape",
+    "layout": "showcase",
     "stack": [],
     "palette": {
-      "bg": "#0a1630",
-      "fg": "#e9eef8",
-      "accent": "#4a86c0",
+      "bg": "#0a1628",
+      "fg": "#f5f5f7",
+      "accent": "#4a86b8",
       "accent2": "#e8a44a"
     },
     "art": "graticule",
@@ -180,7 +255,7 @@
         "id": "airfree-geospatial-desktop-1",
         "src": "/work/airfree-geospatial/desktop-1.webp",
         "kind": "desktop",
-        "caption": "Public site hero",
+        "caption": "Home page",
         "w": 1440,
         "h": 900
       },
@@ -188,7 +263,39 @@
         "id": "airfree-geospatial-phone-1",
         "src": "/work/airfree-geospatial/phone-1.webp",
         "kind": "phone",
-        "caption": "On a phone",
+        "caption": "Home page on a phone",
+        "w": 640,
+        "h": 1385
+      },
+      {
+        "id": "airfree-geospatial-desktop-2",
+        "src": "/work/airfree-geospatial/desktop-2.webp",
+        "kind": "desktop",
+        "caption": "Services",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "airfree-geospatial-phone-2",
+        "src": "/work/airfree-geospatial/phone-2.webp",
+        "kind": "phone",
+        "caption": "Services on a phone",
+        "w": 640,
+        "h": 1385
+      },
+      {
+        "id": "airfree-geospatial-desktop-3",
+        "src": "/work/airfree-geospatial/desktop-3.webp",
+        "kind": "desktop",
+        "caption": "Projects",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "airfree-geospatial-phone-3",
+        "src": "/work/airfree-geospatial/phone-3.webp",
+        "kind": "phone",
+        "caption": "Projects on a phone",
         "w": 640,
         "h": 1385
       }
@@ -216,7 +323,12 @@
       "Subscriber management and email broadcast from the company mailbox."
     ],
     "hasRealVisuals": true,
-    "published": true
+    "published": true,
+    "fonts": {
+      "display": "playfair-display",
+      "body": "inter"
+    },
+    "logo": "/work/logos/airfree-geospatial.webp"
   },
   {
     "slug": "hebron-hotels",
@@ -235,10 +347,10 @@
       "Next.js"
     ],
     "palette": {
-      "bg": "#0e0b09",
-      "fg": "#f3ece1",
-      "accent": "#e8a24a",
-      "accent2": "#b4562c"
+      "bg": "#0d0704",
+      "fg": "#f9f1e3",
+      "accent": "#d4af37",
+      "accent2": "#e8dfd0"
     },
     "art": "facade",
     "shots": [
@@ -246,15 +358,7 @@
         "id": "hebron-hotels-desktop-1",
         "src": "/work/hebron-hotels/desktop-1.webp",
         "kind": "desktop",
-        "caption": "Hero with booking bar",
-        "w": 1440,
-        "h": 900
-      },
-      {
-        "id": "hebron-hotels-desktop-2",
-        "src": "/work/hebron-hotels/desktop-2.webp",
-        "kind": "desktop",
-        "caption": "Our story",
+        "caption": "Home page",
         "w": 1440,
         "h": 900
       },
@@ -262,7 +366,39 @@
         "id": "hebron-hotels-phone-1",
         "src": "/work/hebron-hotels/phone-1.webp",
         "kind": "phone",
-        "caption": "On a phone",
+        "caption": "Home page on a phone",
+        "w": 640,
+        "h": 1385
+      },
+      {
+        "id": "hebron-hotels-desktop-2",
+        "src": "/work/hebron-hotels/desktop-2.webp",
+        "kind": "desktop",
+        "caption": "Booking",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "hebron-hotels-phone-2",
+        "src": "/work/hebron-hotels/phone-2.webp",
+        "kind": "phone",
+        "caption": "Booking on a phone",
+        "w": 640,
+        "h": 1385
+      },
+      {
+        "id": "hebron-hotels-desktop-3",
+        "src": "/work/hebron-hotels/desktop-3.webp",
+        "kind": "desktop",
+        "caption": "Events",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "hebron-hotels-phone-3",
+        "src": "/work/hebron-hotels/phone-3.webp",
+        "kind": "phone",
+        "caption": "Events on a phone",
         "w": 640,
         "h": 1385
       }
@@ -287,7 +423,12 @@
       "Built on Next.js with optimised images; click-to-call and enquiry paths."
     ],
     "hasRealVisuals": true,
-    "published": true
+    "published": true,
+    "fonts": {
+      "display": "cormorant-garamond",
+      "body": "inter"
+    },
+    "logo": "/work/logos/hebron-hotels.webp"
   },
   {
     "slug": "wayfarian",
@@ -300,16 +441,41 @@
     "industry": "Travel",
     "tagline": "A travel diary that maps where you have been.",
     "overview": "A travel diary app. Travellers keep a journal per trip, attach photos, pin places on a map and keep trip details such as dates, weather and expenses.",
-    "layout": "portrait",
+    "layout": "trio",
     "stack": [],
     "palette": {
-      "bg": "#12213f",
-      "fg": "#f2ede2",
-      "accent": "#f3a21b",
-      "accent2": "#5ea0d6"
+      "bg": "#f5a524",
+      "fg": "#1a1814",
+      "accent": "#1a1814",
+      "accent2": "#fffdf8"
     },
     "art": "route",
-    "shots": [],
+    "shots": [
+      {
+        "id": "wayfarian-app-home",
+        "src": "/work/wayfarian/app-home.webp",
+        "kind": "phone",
+        "caption": "Rider home: odometer and badges",
+        "w": 640,
+        "h": 1422
+      },
+      {
+        "id": "wayfarian-app-map",
+        "src": "/work/wayfarian/app-map.webp",
+        "kind": "phone",
+        "caption": "Map and places",
+        "w": 640,
+        "h": 1422
+      },
+      {
+        "id": "wayfarian-app-log",
+        "src": "/work/wayfarian/app-log.webp",
+        "kind": "phone",
+        "caption": "Journey log",
+        "w": 640,
+        "h": 1422
+      }
+    ],
     "links": {
       "play": "https://play.google.com/store/apps/details?id=com.wayfarian.wayfarianadventures"
     },
@@ -329,8 +495,13 @@
     "engineering": [
       "Location capture, media attachments and optional cloud sync."
     ],
-    "hasRealVisuals": false,
-    "published": true
+    "hasRealVisuals": true,
+    "published": true,
+    "fonts": {
+      "display": "overpass",
+      "body": "overpass"
+    },
+    "logo": "/work/logos/wayfarian.webp"
   },
   {
     "slug": "jo-education-consultant",
@@ -348,10 +519,10 @@
       "Static HTML"
     ],
     "palette": {
-      "bg": "#0b1f4a",
-      "fg": "#eaf0ff",
-      "accent": "#2f6bff",
-      "accent2": "#f0b34a"
+      "bg": "#0a1d3a",
+      "fg": "#ffffff",
+      "accent": "#3d8bd0",
+      "accent2": "#a9cdf1"
     },
     "art": "contour",
     "shots": [
@@ -367,7 +538,39 @@
         "id": "jo-education-consultant-phone-1",
         "src": "/work/jo-education-consultant/phone-1.webp",
         "kind": "phone",
-        "caption": "On a phone",
+        "caption": "Home page on a phone",
+        "w": 640,
+        "h": 1385
+      },
+      {
+        "id": "jo-education-consultant-desktop-2",
+        "src": "/work/jo-education-consultant/desktop-2.webp",
+        "kind": "desktop",
+        "caption": "Professions",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "jo-education-consultant-phone-2",
+        "src": "/work/jo-education-consultant/phone-2.webp",
+        "kind": "phone",
+        "caption": "Professions on a phone",
+        "w": 640,
+        "h": 1385
+      },
+      {
+        "id": "jo-education-consultant-desktop-3",
+        "src": "/work/jo-education-consultant/desktop-3.webp",
+        "kind": "desktop",
+        "caption": "Readiness assessment",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "jo-education-consultant-phone-3",
+        "src": "/work/jo-education-consultant/phone-3.webp",
+        "kind": "phone",
+        "caption": "Readiness assessment on a phone",
         "w": 640,
         "h": 1385
       }
@@ -392,7 +595,12 @@
       "Multi-page static site with skip link, responsive navigation and anchor routing."
     ],
     "hasRealVisuals": true,
-    "published": true
+    "published": true,
+    "fonts": {
+      "display": "manrope",
+      "body": "manrope"
+    },
+    "logo": "/work/logos/jo-education-consultant.webp"
   },
   {
     "slug": "paringa-park-view",
@@ -405,15 +613,15 @@
     "industry": "Agriculture",
     "tagline": "A sixth-generation dairy farm, with tours and enquiries online.",
     "overview": "A dairy farm in the Adelaide Hills, farmed since 1846. The site presents the milk, the practice and farm tours, and routes enquiries from the page a visitor came from.",
-    "layout": "bleed",
+    "layout": "stack",
     "stack": [
       "Static HTML"
     ],
     "palette": {
-      "bg": "#e4eda0",
-      "fg": "#1b2410",
-      "accent": "#4c7bb0",
-      "accent2": "#a64b2a"
+      "bg": "#f1efdf",
+      "fg": "#07503f",
+      "accent": "#07503f",
+      "accent2": "#e4eda0"
     },
     "art": "horizon",
     "shots": [
@@ -429,7 +637,39 @@
         "id": "paringa-park-view-phone-1",
         "src": "/work/paringa-park-view/phone-1.webp",
         "kind": "phone",
-        "caption": "On a phone",
+        "caption": "Home page on a phone",
+        "w": 640,
+        "h": 1385
+      },
+      {
+        "id": "paringa-park-view-desktop-2",
+        "src": "/work/paringa-park-view/desktop-2.webp",
+        "kind": "desktop",
+        "caption": "Our milk",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "paringa-park-view-phone-2",
+        "src": "/work/paringa-park-view/phone-2.webp",
+        "kind": "phone",
+        "caption": "Our milk on a phone",
+        "w": 640,
+        "h": 1385
+      },
+      {
+        "id": "paringa-park-view-desktop-3",
+        "src": "/work/paringa-park-view/desktop-3.webp",
+        "kind": "desktop",
+        "caption": "Farm tours",
+        "w": 1440,
+        "h": 900
+      },
+      {
+        "id": "paringa-park-view-phone-3",
+        "src": "/work/paringa-park-view/phone-3.webp",
+        "kind": "phone",
+        "caption": "Farm tours on a phone",
         "w": 640,
         "h": 1385
       }
@@ -453,6 +693,11 @@
       "Static multi-page site with contextual enquiry routing."
     ],
     "hasRealVisuals": true,
-    "published": true
+    "published": true,
+    "fonts": {
+      "display": "cormorant-garamond",
+      "body": "inter"
+    },
+    "logo": "/work/logos/paringa-park-view.webp"
   }
 ]
