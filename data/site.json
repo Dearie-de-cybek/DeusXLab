@@ -62,7 +62,7 @@
       "label": "Careers",
       "href": "/careers",
       "transition": true,
-      "visible": true
+      "visible": false
     },
     {
       "id": "n4",

@@ -96,7 +96,7 @@ export const defaultSite: SiteSettings = {
     { id: "n2", label: "Work", href: "/work", transition: true, visible: true },
     { id: "n5", label: "Products", href: "/products", transition: true, visible: true },
     { id: "n3", label: "Method", href: "/method", transition: true, visible: true },
-    { id: "n6", label: "Careers", href: "/careers", transition: true, visible: true },
+    { id: "n6", label: "Careers", href: "/careers", transition: true, visible: false },
     { id: "n4", label: "Contact", href: "/contact", transition: true, visible: true },
   ],
   footer: {

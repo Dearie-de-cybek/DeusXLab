@@ -10,6 +10,7 @@ const isExternal = (href: string) => /^(https?:)?\/\//.test(href) || href.starts
 export default function Header({ nav: NAV }: { nav: NavLink[] }) {
   const [chapter, setChapter] = useState("Identity");
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const path = usePathname();
   const current = (href: string) => (path === href || path.startsWith(`${href}/`) ? "page" : undefined);
 
@@ -20,11 +21,18 @@ export default function Header({ nav: NAV }: { nav: NavLink[] }) {
   }, []);
 
   useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [path]);
+
+  useEffect(() => {
     document.documentElement.style.overflow = open ? "hidden" : "";
   }, [open]);
 
   return (
-    <header className="header">
+    <header className="header" data-scrolled={(scrolled && !open) || undefined}>
       <TLink href="/" className="brand" aria-label="DeusX Lab home" onClick={() => setOpen(false)}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img id="brand-slot" src="/brand/deusx-lockup.png" alt="DeusX" width={756} height={329} />

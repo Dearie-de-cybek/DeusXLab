@@ -2,9 +2,11 @@
 import { useRef } from "react";
 import { gsap, useGSAP, MOTION, REDUCED } from "@/lib/gsap";
 import { STAR_PATH } from "../Star";
-import ContactForm from "../ContactForm";
+import dynamic from "next/dynamic";
+import WhenNear from "../WhenNear";
 import type { SiteContent } from "@/lib/content";
 
+const ContactStudio = dynamic(() => import("../contact/ContactStudio"), { ssr: false });
 
 /**
  * Chapter 7 - Partnership. The star opens as an aperture onto the field, then About, then the contact as a sentence.
@@ -65,14 +67,19 @@ export default function Partnership({ email: CONTACT_EMAIL, content }: { email: 
         </ol>
       </div>
 
-      <div className="pt-contact">
-        <div className="pt-window" aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/deusx-lockup.png" alt="" width={756} height={329} />
-        </div>
-
-        <ContactForm email={CONTACT_EMAIL} capabilities={capabilities} />
-      </div>
+      {/* The same one-question flow as /contact, so the two cannot drift apart. */}
+      <WhenNear className="pt-contact ct ct-embed">
+        <ContactStudio
+          email={CONTACT_EMAIL}
+          capabilities={capabilities}
+          intro={
+            <div className="pt-window" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/deusx-lockup.png" alt="" width={756} height={329} loading="lazy" />
+            </div>
+          }
+        />
+      </WhenNear>
     </section>
   );
 }

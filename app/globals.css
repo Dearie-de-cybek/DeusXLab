@@ -148,6 +148,27 @@ main {
   color: var(--hdr);
   transition: color 0.35s ease;
 }
+/* soft veil so page text does not collide with the logo and menu once scrolled */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -18px 0;
+  z-index: -1;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.header[data-scrolled]::before {
+  opacity: 1;
+}
+/* light lettering needs a darker veil: pale panels scroll under it */
+html[data-theme="dark"] .header::before {
+  background: linear-gradient(to bottom, oklch(17% 0.01 60 / 0.62) 40%, oklch(17% 0.01 60 / 0));
+}
 .brand {
   display: flex;
   align-items: flex-end;
@@ -228,7 +249,7 @@ html[data-theme="light"] .brand img {
 .menu-btn[aria-expanded="true"] span:last-child {
   transform: translateY(-4px) rotate(-45deg);
 }
-@media (max-width: 760px) {
+@media (max-width: 899px) {
   .chapter-label {
     display: none;
   }
@@ -287,6 +308,21 @@ html[data-theme="light"] .brand img {
   height: auto;
   opacity: 0;
   pointer-events: none;
+}
+.hero-lockup img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* over the star of the lockup image, measured from the artwork */
+.hero-lockup svg {
+  position: absolute;
+  left: 76.98%;
+  top: 1.82%;
+  width: 22.09%;
+  height: 59.9%;
+  color: #fff;
+  overflow: visible;
 }
 .hero-title {
   position: relative;
@@ -1367,6 +1403,31 @@ html.anim .brand-lab {
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 100svh;
+}
+/* home version of the /contact flow: the colour field stays visible above the live brief */
+.ct.ct-embed {
+  background: transparent;
+  color: var(--ink);
+}
+.ct-embed .pt-window {
+  min-height: 34svh;
+}
+.ct-embed .pt-window img {
+  width: min(52%, 340px);
+}
+.ct-embed .ct-panel {
+  flex: none;
+  grid-template-rows: 220px auto;
+  padding-top: 20px;
+  background: oklch(93.5% 0.022 88);
+}
+.ct-embed .ct-left {
+  justify-content: space-between;
+}
+.ct-embed .ct-flow {
+  align-content: center;
+  padding-top: 96px;
+  background: oklch(93.5% 0.022 88);
 }
 .pt-window {
   display: grid;
@@ -2829,4 +2890,34 @@ html.anim .brand-lab {
 .wl-media .dv-plain img {
   width: auto;
   height: 100%;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 899px) {
+  .ct-embed .pt-window {
+    min-height: 28svh;
+  }
+  .ct-embed .ct-flow {
+    padding-top: 40px;
+  }
+}
+/* a long list of choices stays short: two columns where the names fit, tight rows where they do not */
+@media (min-width: 600px) and (max-width: 899px) {
+  .ct-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 599px) {
+  .ct-grid {
+    gap: 6px;
+  }
+  .ct-grid .ct-opt {
+    padding: 10px 12px;
+    font-size: 0.95rem;
+  }
+}
+
+/* holds the wall's place until its code arrives */
+.wl-slot {
+  min-height: 100svh;
 }
