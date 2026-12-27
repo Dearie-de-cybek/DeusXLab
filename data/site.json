@@ -299,7 +299,7 @@
       "line": "One task. Every agent.",
       "description": "A local control plane for coding agents such as Claude Code, Codex and Gemini CLI. Run, watch and resume their sessions, and hand work from one to another.",
       "url": "https://dbisina.github.io/relay/",
-      "visible": true,
+      "visible": false,
       "logo": "/work/products/relay/logo.webp",
       "palette": {
         "bg": "#17100c",
