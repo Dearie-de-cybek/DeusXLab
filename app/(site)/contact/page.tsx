@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
     pathname: "/contact",
     title: "Contact",
     socialTitle: `Contact / ${site.identity.name}`,
-    description: "Start a project with DeusX Lab — tell us what system you need to design, engineer or integrate.",
+    description: "Start a project with DeusX Lab: tell us what system you need to design, engineer or integrate.",
   });
 }
 
@@ -47,7 +47,7 @@ export default async function ContactPage() {
               )}
               {identity.phone && (
                 <li>
-                  <a href={`tel:${identity.phone.replace(/\s+/g, "")}`}>{identity.phone}</a>
+                  <a href={`tel:${identity.phone.replace(/\(0\)|[^\d+]/g, "")}`}>{identity.phone}</a>
                 </li>
               )}
               {identity.location && <li>{identity.location}</li>}

@@ -161,7 +161,15 @@
       }
     ]
   },
-  "social": [],
+  "social": [
+    {
+      "id": "s-ig",
+      "platform": "Instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/deusx.lab/",
+      "visible": true
+    }
+  ],
   "products": [
     {
       "id": "enplace",

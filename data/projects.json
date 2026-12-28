@@ -432,7 +432,7 @@
       "body": "inter"
     },
     "logo": "/work/logos/hebron-hotels.webp",
-    "embed": ""
+    "embed": "https://hebronhotels.com.ng/"
   },
   {
     "slug": "wayfarian",
@@ -609,12 +609,12 @@
       "body": "manrope"
     },
     "logo": "/work/logos/jo-education-consultant.webp",
-    "embed": ""
+    "embed": "https://joeducationconsultant.com.ng/"
   },
   {
     "slug": "paringa-park-view",
-    "title": "Paringa Park View",
-    "client": "Paringa Park View, Adelaide Hills",
+    "title": "Paringa View Park",
+    "client": "Paringa View Park, Adelaide Hills",
     "kind": "Website",
     "tags": [
       "Web"
@@ -761,7 +761,7 @@
       "body": ""
     },
     "logo": "/work/logos/jenjay-foundation.webp",
-    "embed": "",
+    "embed": "https://jenjayfoundation.org/",
     "shots": [
       {
         "id": "jj-desktop-1",
@@ -887,6 +887,93 @@
         "src": "/work/old-time-power-church/phone-2.webp",
         "kind": "phone",
         "caption": "Sermons on a phone",
+        "w": 1170,
+        "h": 2532
+      }
+    ]
+  },
+  {
+    "slug": "mamazee",
+    "title": "Mamazee",
+    "client": "Mamazee, Melbourne",
+    "kind": "Website + CMS",
+    "tags": [
+      "Web",
+      "Backend",
+      "Business systems"
+    ],
+    "industry": "Retail",
+    "tagline": "Nigerian groceries, ordered online and shipped across Australia.",
+    "overview": "A Melbourne store for authentic Nigerian pantry staples, spices and snacks. The site sells them online, ships anywhere in Australia and also takes orders over WhatsApp.",
+    "layout": "stack",
+    "stack": [
+      "Next.js",
+      "Supabase",
+      "Stripe",
+      "Cloudinary"
+    ],
+    "palette": {
+      "bg": "#2d5a16",
+      "fg": "#f8f4ee",
+      "accent": "#c8873a",
+      "accent2": "#d4e8c4"
+    },
+    "art": "contour",
+    "links": {
+      "live": "https://www.mamazee.com.au/"
+    },
+    "credit": {
+      "label": "Role to be confirmed",
+      "confirmed": false
+    },
+    "observed": [
+      "Shop with categories for pantry staples, spices, snacks and beauty.",
+      "Cart, checkout and WhatsApp ordering."
+    ],
+    "design": [
+      "Serif display on warm cream and near-black, with deep green actions."
+    ],
+    "engineering": [
+      "Admin area for the shop, data in Supabase, payments through Stripe."
+    ],
+    "hasRealVisuals": true,
+    "published": true,
+    "fonts": {
+      "display": "cormorant-garamond",
+      "body": "inter"
+    },
+    "logo": "/work/logos/mamazee.webp",
+    "embed": "https://www.mamazee.com.au/",
+    "shots": [
+      {
+        "id": "mamazee-desktop-1",
+        "src": "/work/mamazee/desktop-1.webp",
+        "kind": "desktop",
+        "caption": "Home page",
+        "w": 2880,
+        "h": 1800
+      },
+      {
+        "id": "mamazee-desktop-2",
+        "src": "/work/mamazee/desktop-2.webp",
+        "kind": "desktop",
+        "caption": "The shop",
+        "w": 2880,
+        "h": 1800
+      },
+      {
+        "id": "mamazee-phone-1",
+        "src": "/work/mamazee/phone-1.webp",
+        "kind": "phone",
+        "caption": "Home on a phone",
+        "w": 1170,
+        "h": 2532
+      },
+      {
+        "id": "mamazee-phone-2",
+        "src": "/work/mamazee/phone-2.webp",
+        "kind": "phone",
+        "caption": "The shop on a phone",
         "w": 1170,
         "h": 2532
       }

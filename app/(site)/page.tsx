@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
     home.title ||
     (seo.defaultTitle && seo.defaultTitle !== "DeusX Lab"
       ? seo.defaultTitle
-      : `${identity.name} — Digital Systems, AI & Software Engineering Studio`);
+      : `${identity.name}: Digital Systems, AI & Software Engineering Studio`);
   const description = home.description || seo.description;
   const rawImage = home.ogImage || seo.ogImage;
   return buildPageMetadata({
@@ -28,8 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
     socialTitle: title,
     description,
     image: rawImage
-      ? { url: rawImage, alt: `${identity.name} — ${identity.tagline}` }
-      : { url: "/brand/og.jpg", width: 1200, height: 630, alt: `${identity.name} — ${identity.tagline}` },
+      ? { url: rawImage, alt: `${identity.name}: ${identity.tagline}` }
+      : { url: "/brand/og.jpg", width: 1200, height: 630, alt: `${identity.name}: ${identity.tagline}` },
   });
 }
 

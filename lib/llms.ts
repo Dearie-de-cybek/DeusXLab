@@ -108,7 +108,7 @@ export async function buildTopicMarkdown(origin: string, parts: string[]): Promi
 
   if (parts.length === 1 && parts[0] === "capabilities") {
     const out = [
-      `# Capabilities — ${identity.name}`,
+      `# Capabilities / ${identity.name}`,
       "",
       "> One team across strategy, design, engineering and integration.",
       "",
@@ -123,7 +123,7 @@ export async function buildTopicMarkdown(origin: string, parts: string[]): Promi
 
   if (parts.length === 1 && parts[0] === "work") {
     const out = [
-      `# Selected Work — ${identity.name}`,
+      `# Selected Work / ${identity.name}`,
       "",
       "> A selection of digital products, platforms and systems designed and engineered across industries.",
       "",
@@ -146,7 +146,7 @@ export async function buildTopicMarkdown(origin: string, parts: string[]): Promi
     const p = await getProjectBySlug(parts[1]);
     if (!p) return null;
     const out = [
-      `# ${p.title} — ${identity.name}`,
+      `# ${p.title} / ${identity.name}`,
       "",
       `> ${clean(p.tagline)}`,
       "",
@@ -194,7 +194,7 @@ export async function buildTopicMarkdown(origin: string, parts: string[]): Promi
 
   if (parts.length === 1 && parts[0] === "products") {
     const products = site.products.filter((p) => p.visible && p.name);
-    const out = [`# Products — ${identity.name}`, "", `Canonical: ${u("/products")}`, ""];
+    const out = [`# Products / ${identity.name}`, "", `Canonical: ${u("/products")}`, ""];
     if (products.length) {
       for (const p of products) {
         out.push(`## ${p.name}`, "");
@@ -210,7 +210,7 @@ export async function buildTopicMarkdown(origin: string, parts: string[]): Promi
 
   if (parts.length === 1 && parts[0] === "method") {
     const out = [
-      `# Method — ${identity.name}`,
+      `# Method / ${identity.name}`,
       "",
       "> Six stages from first conversation to a system that keeps moving.",
       "",
@@ -224,7 +224,7 @@ export async function buildTopicMarkdown(origin: string, parts: string[]): Promi
   if (parts.length === 1 && parts[0] === "careers") {
     const roles = site.careers.roles.filter((r) => r.visible && r.title);
     const out = [
-      `# Careers — ${identity.name}`,
+      `# Careers / ${identity.name}`,
       "",
       `Canonical: ${u("/careers")}`,
       "",
@@ -250,7 +250,7 @@ export async function buildTopicMarkdown(origin: string, parts: string[]): Promi
 
   if (parts.length === 1 && parts[0] === "contact") {
     const out = [
-      `# Contact — ${identity.name}`,
+      `# Contact / ${identity.name}`,
       "",
       "> Tell DeusX Lab what you need help with and start a project.",
       "",

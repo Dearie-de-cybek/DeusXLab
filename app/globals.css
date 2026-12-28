@@ -3348,3 +3348,13 @@ html.anim .brand-lab {
   -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
   mask-image: radial-gradient(closest-side, #000 55%, transparent);
 }
+
+/* With ten projects the index no longer fits one line; wrap it where there is no swipe to reach the rest. */
+@media (min-width: 900px) {
+  .wl-index {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    column-gap: 32px;
+    overflow-x: visible;
+  }
+}

@@ -4,6 +4,7 @@ import { getProjectBySlug, getProjects, getSite } from "@/lib/store";
 import { buildPageMetadata, buildProjectJsonLd, siteOrigin } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import LivePreview from "@/components/work/LivePreview";
+import { checkFrame } from "@/lib/embed";
 import ShowStage from "@/components/work/ShowStage";
 import Composition from "@/components/work/Device";
 import Gallery from "@/components/work/Gallery";
@@ -20,15 +21,15 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const [p, site] = await Promise.all([getProjectBySlug((await params).slug), getSite()]);
   if (!p) return {};
-  const title = p.seo.title || `${p.title} — ${p.kind} Case Study`;
+  const title = p.seo.title || `${p.title}: ${p.kind} Case Study`;
   const socialTitle = `${p.seo.title || p.title} / ${site.identity.name}`;
   const description = p.seo.description || p.overview || p.tagline;
   const firstShot = p.shots[0];
   const image = p.seo.ogImage
     ? { url: p.seo.ogImage, alt: p.title }
     : firstShot
-      ? { url: firstShot.src, width: firstShot.w, height: firstShot.h, alt: `${p.title} — ${firstShot.caption || p.kind}` }
-      : { url: `/api/og/work/${p.slug}`, width: 1200, height: 630, alt: `${p.title} — ${p.tagline}` };
+      ? { url: firstShot.src, width: firstShot.w, height: firstShot.h, alt: `${p.title}: ${firstShot.caption || p.kind}` }
+      : { url: `/api/og/work/${p.slug}`, width: 1200, height: 630, alt: `${p.title}: ${p.tagline}` };
 
   return buildPageMetadata({
     site,
@@ -68,6 +69,9 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const [p, projects, site] = await Promise.all([getProjectBySlug(slug), getProjects(), getSite()]);
   if (!p) notFound();
+  // A site that refuses to be framed would show a browser error, so its preview is left out. Only an explicit refusal
+  // counts: a timeout or bot check from the build server says nothing about what a reader's browser will get.
+  const canFrame = p.embed ? !(await checkFrame(p.embed, { next: { revalidate: 3600 } } as RequestInit)).refused : false;
   const origin = siteOrigin(site.seo.url);
   const ld = buildProjectJsonLd(site, p, origin);
   const i = projects.findIndex((x) => x.slug === p.slug);
@@ -103,7 +107,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
         </ShowStage>
       </header>
 
-      <LivePreview p={p} />
+      {canFrame && <LivePreview p={p} />}
 
       <Section n={num()} title="Overview">
         <p className="cs-statement">{p.overview || p.tagline}</p>

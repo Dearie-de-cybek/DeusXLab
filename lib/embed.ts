@@ -29,3 +29,29 @@ export function frameBlocker(headers: Headers, ourHost = "www.deusxlab.com") {
   const xfo = headers.get("x-frame-options");
   return xfo ? `It sends X-Frame-Options: ${xfo}.` : "";
 }
+
+/**
+ * Asks the site itself whether it may be shown inside one of our pages. Every redirect hop is checked again, so
+ * an address cannot lead somewhere private.
+ */
+export async function checkFrame(address: string, init: RequestInit = { cache: "no-store" }): Promise<{ ok: boolean; message: string; refused?: boolean }> {
+  let url = embedAddress(address);
+  if (!url) return { ok: false, message: "Use a public https address." };
+  try {
+    for (let hop = 0; hop < 4; hop++) {
+      const res = await fetch(url, { ...init, redirect: "manual", signal: AbortSignal.timeout(8000) });
+      const to = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+      if (to) {
+        url = embedAddress(new URL(to, url).href);
+        if (!url) return { ok: false, message: "It redirects to an address that cannot be used." };
+        continue;
+      }
+      if (!res.ok) return { ok: false, message: `The site answered ${res.status}.` };
+      const blocker = frameBlocker(res.headers);
+      return blocker ? { ok: false, refused: true, message: `Cannot be embedded. ${blocker}` } : { ok: true, message: "This site can be embedded." };
+    }
+    return { ok: false, message: "Too many redirects." };
+  } catch {
+    return { ok: false, message: "The site did not answer." };
+  }
+}
