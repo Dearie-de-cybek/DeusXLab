@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { embedAddress, frameBlocker } from "../lib/embed";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { checkFrame, embedAddress, frameBlocker } from "../lib/embed";
 
 describe("live preview addresses", () => {
   it("accepts public https sites and adds the scheme to a bare domain", () => {
@@ -26,5 +26,21 @@ describe("products saved before captures existed", () => {
   it("still render as plain rows: every new field is optional", () => {
     const old: import("../lib/schema").Product = { id: "a", name: "A", line: "", description: "", url: "", visible: true };
     expect(old.shots).toBeUndefined();
+  });
+});
+
+describe("asking a site whether it can be framed", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const answer = (res: () => Response) => vi.stubGlobal("fetch", async () => res());
+
+  it("calls it refused only when the site says so", async () => {
+    answer(() => new Response("", { headers: { "x-frame-options": "DENY" } }));
+    expect((await checkFrame("https://example.com")).refused).toBe(true);
+    answer(() => new Response("", { status: 403, headers: { "x-frame-options": "DENY" } }));
+    expect((await checkFrame("https://example.com")).refused).toBeUndefined();
+    answer(() => {
+      throw new Error("timed out");
+    });
+    expect((await checkFrame("https://example.com")).refused).toBeUndefined();
   });
 });

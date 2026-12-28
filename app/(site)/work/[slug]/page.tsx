@@ -69,8 +69,9 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const [p, projects, site] = await Promise.all([getProjectBySlug(slug), getProjects(), getSite()]);
   if (!p) notFound();
-  // A site that refuses to be framed would show a browser error, so the preview only appears once it allows it.
-  const canFrame = p.embed ? (await checkFrame(p.embed, { next: { revalidate: 3600 } } as RequestInit)).ok : false;
+  // A site that refuses to be framed would show a browser error, so its preview is left out. Only an explicit refusal
+  // counts: a timeout or bot check from the build server says nothing about what a reader's browser will get.
+  const canFrame = p.embed ? !(await checkFrame(p.embed, { next: { revalidate: 3600 } } as RequestInit)).refused : false;
   const origin = siteOrigin(site.seo.url);
   const ld = buildProjectJsonLd(site, p, origin);
   const i = projects.findIndex((x) => x.slug === p.slug);

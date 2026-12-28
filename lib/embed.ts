@@ -34,7 +34,7 @@ export function frameBlocker(headers: Headers, ourHost = "www.deusxlab.com") {
  * Asks the site itself whether it may be shown inside one of our pages. Every redirect hop is checked again, so
  * an address cannot lead somewhere private.
  */
-export async function checkFrame(address: string, init: RequestInit = { cache: "no-store" }): Promise<{ ok: boolean; message: string }> {
+export async function checkFrame(address: string, init: RequestInit = { cache: "no-store" }): Promise<{ ok: boolean; message: string; refused?: boolean }> {
   let url = embedAddress(address);
   if (!url) return { ok: false, message: "Use a public https address." };
   try {
@@ -48,7 +48,7 @@ export async function checkFrame(address: string, init: RequestInit = { cache: "
       }
       if (!res.ok) return { ok: false, message: `The site answered ${res.status}.` };
       const blocker = frameBlocker(res.headers);
-      return blocker ? { ok: false, message: `Cannot be embedded. ${blocker}` } : { ok: true, message: "This site can be embedded." };
+      return blocker ? { ok: false, refused: true, message: `Cannot be embedded. ${blocker}` } : { ok: true, message: "This site can be embedded." };
     }
     return { ok: false, message: "Too many redirects." };
   } catch {
