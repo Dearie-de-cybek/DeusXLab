@@ -337,7 +337,7 @@ export default function ContactStudio({ intro, email, capabilities }: { intro: R
                 <dd>
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span key={v || "none"} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
-                      {v || "—"}
+                      {v || "Not given"}
                     </motion.span>
                   </AnimatePresence>
                 </dd>

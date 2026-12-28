@@ -38,7 +38,7 @@ export default function SiteFooter({ site }: { site: SiteSettings }) {
               )}
               {identity.phone && (
                 <li>
-                  <a href={`tel:${identity.phone.replace(/\s+/g, "")}`}>{identity.phone}</a>
+                  <a href={`tel:${identity.phone.replace(/\(0\)|[^\d+]/g, "")}`}>{identity.phone}</a>
                 </li>
               )}
               {identity.location && <li>{identity.location}</li>}

@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     socialTitle: `${title} / ${identity.name}`,
     description,
-    image: image ? { url: image, alt: `${title} — ${identity.name}` } : undefined,
+    image: image ? { url: image, alt: `${title}, ${identity.name}` } : undefined,
   });
 }
 

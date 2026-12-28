@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
     home.title ||
     (seo.defaultTitle && seo.defaultTitle !== "DeusX Lab"
       ? seo.defaultTitle
-      : `${identity.name} — Digital Systems, AI & Software Engineering Studio`);
+      : `${identity.name}: Digital Systems, AI & Software Engineering Studio`);
   const description = truncateMeta(home.description || seo.description);
   const origin = siteOrigin(seo.url);
   const base = origin ? new URL(origin) : undefined;
@@ -52,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [
         {
           url: imageUrl,
-          ...(!home.ogImage && !seo.ogImage ? { width: 1200, height: 630, alt: `${identity.name} — ${identity.tagline}` } : {}),
+          ...(!home.ogImage && !seo.ogImage ? { width: 1200, height: 630, alt: `${identity.name}: ${identity.tagline}` } : {}),
         },
       ],
     },

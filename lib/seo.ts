@@ -106,8 +106,8 @@ export function buildPageMetadata(opts: {
   const origin = siteOrigin(site.seo.url);
   const cleanDesc = truncateMeta(description);
   const fallbackImg: OgImageInput = site.seo.ogImage
-    ? { url: site.seo.ogImage, alt: `${site.identity.name} — ${socialTitle}` }
-    : { url: "/brand/og.jpg", width: 1200, height: 630, alt: `${site.identity.name} — ${socialTitle}` };
+    ? { url: site.seo.ogImage, alt: `${site.identity.name}: ${socialTitle}` }
+    : { url: "/brand/og.jpg", width: 1200, height: 630, alt: `${site.identity.name}: ${socialTitle}` };
   const img = image?.url ? image : fallbackImg;
   const imgUrl = absUrl(origin, img.url);
   const canonical = origin ? `${origin}${pathname}` : undefined;

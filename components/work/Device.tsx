@@ -15,7 +15,7 @@ function Pic({ shot, alt, priority, sizes }: { shot: Shot; alt: string; priority
 
 /** A real capture in a quiet frame: a browser bar for desktop, a bezel for phone, nothing for plain. */
 export function ShotFrame({ shot, p, priority = false, sizes }: { shot: Shot; p: ProjectRecord; priority?: boolean; sizes?: string }) {
-  const alt = shot.caption ? `${p.title} — ${shot.caption}` : `${p.title} (${p.kind}) screenshot`;
+  const alt = shot.caption ? `${p.title}: ${shot.caption}` : `${p.title} (${p.kind}) screenshot`;
   const img = <Pic shot={shot} alt={alt} priority={priority} sizes={sizes ?? (shot.kind === "phone" ? SIZES.phone : SIZES.wide)} />;
   if (shot.kind === "phone")
     return (
@@ -101,7 +101,7 @@ export default function Composition({ p, priority = false }: { p: ProjectRecord;
     const s = desk[0] ?? phones[0];
     return (
       <div className="cmp cmp-bleed" style={style}>
-        <Pic shot={s} alt={s.caption ? `${p.title} — ${s.caption}` : `${p.title} (${p.kind}) screenshot`} priority={priority} sizes="100vw" />
+        <Pic shot={s} alt={s.caption ? `${p.title}: ${s.caption}` : `${p.title} (${p.kind}) screenshot`} priority={priority} sizes="100vw" />
         {desk[0] && phones[0] && (
           <div className="cmp-bleed-phone">
             <ShotFrame shot={phones[0]} p={p} />
