@@ -11,7 +11,7 @@ const ContactStudio = dynamic(() => import("../contact/ContactStudio"), { ssr: f
 /**
  * Chapter 7 - Partnership. The star opens as an aperture onto the field, then About, then the contact as a sentence.
  */
-export default function Partnership({ email: CONTACT_EMAIL, content }: { email: string; content: SiteContent }) {
+export default function Partnership({ email: CONTACT_EMAIL, content, ai }: { email: string; content: SiteContent; ai: boolean }) {
   const { partnership: text, statements, capabilities } = content;
   const root = useRef<HTMLElement>(null);
   useGSAP(
@@ -71,6 +71,7 @@ export default function Partnership({ email: CONTACT_EMAIL, content }: { email: 
       <WhenNear className="pt-contact ct ct-embed">
         <ContactStudio
           email={CONTACT_EMAIL}
+          ai={ai}
           capabilities={capabilities}
           intro={
             <div className="pt-window" aria-hidden="true">
