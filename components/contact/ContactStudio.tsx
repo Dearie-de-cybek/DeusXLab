@@ -3,13 +3,12 @@ import { trackContactSubmitted } from "@/lib/analytics";
 import { useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import type { Capability } from "@/lib/content";
-import type { Channel } from "@/lib/schema";
-import { submitEnquiry } from "@/app/(site)/contact/actions";
+import { TIMING, UNSURE, type Channel } from "@/lib/schema";
+import type { Brief } from "@/lib/brief";
+import { draftBrief, submitEnquiry } from "@/app/(site)/contact/actions";
 import DotFigure from "../DotFigure";
 import { TLink } from "../PageTransition";
 
-const UNSURE = "Not sure yet, let’s talk";
-const TIMING = ["As soon as possible", "Within a month", "In the next few months", "Just exploring for now"];
 const BEST = ["Mornings", "Afternoons", "Evenings", "Any time"];
 const CHANNEL: Record<Channel, { label: string; type: string; auto: string; hint: string; verb: string }> = {
   email: { label: "Email", type: "email", auto: "email", hint: "you@company.com", verb: "write to" },
@@ -25,7 +24,7 @@ type Step = "needs" | "note" | "timing" | "name" | "reach" | "time" | "review" |
  * The contact page as a conversation: one question at a time, answers build a brief on the left, and the dot
  * figure there turns into whatever the visitor says they need. Sent answers are saved for the CRM (see contact/actions.ts).
  */
-export default function ContactStudio({ intro, email, capabilities }: { intro: React.ReactNode; email: string; capabilities: Capability[] }) {
+export default function ContactStudio({ intro, email, capabilities, ai = false }: { intro: React.ReactNode; email: string; capabilities: Capability[]; ai?: boolean }) {
   const STAR = capabilities.length; // the resting figure in DotFigure
   const [step, setStep] = useState<Step>("needs");
   const [needs, setNeeds] = useState<string[]>([]);
@@ -39,7 +38,11 @@ export default function ContactStudio({ intro, email, capabilities }: { intro: R
   const [trap, setTrap] = useState("");
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
+  const [sorting, setSorting] = useState(false);
+  const [brief, setBrief] = useState<Brief | null>(null);
+  const [sortNote, setSortNote] = useState("");
   const form = useRef<HTMLFormElement>(null);
+  const current = useRef<Step>("needs");
   const moved = useRef(false);
 
   const first = name.trim().split(/\s+/)[0] ?? "";
@@ -48,6 +51,7 @@ export default function ContactStudio({ intro, email, capabilities }: { intro: R
 
   const go = (to: Step) => {
     moved.current = true;
+    current.current = to;
     setError("");
     setStep(to);
   };
@@ -60,6 +64,30 @@ export default function ContactStudio({ intro, email, capabilities }: { intro: R
 
   const toggle = (n: string) =>
     setNeeds((cur) => (n === UNSURE ? (cur.includes(UNSURE) ? [] : [UNSURE]) : cur.includes(n) ? cur.filter((x) => x !== n) : [...cur.filter((x) => x !== UNSURE), n]));
+
+  /** Fills the form from the visitor's own words. Their picks stay; the model only adds to them. */
+  const sort = async () => {
+    setSorting(true);
+    setSortNote("");
+    setBrief(null);
+    try {
+      const r = await draftBrief(note);
+      if (!r.ok) setSortNote(r.error);
+      else if (current.current === "needs") {
+        setBrief(r.brief);
+        setNeeds((cur) => {
+          const all = [...new Set([...cur, ...r.brief.needs])];
+          return all.length > 1 ? all.filter((n) => n !== UNSURE) : all;
+        });
+        setTiming((cur) => cur || r.brief.timing);
+        const picked = r.brief.needs.map((n) => capabilities.find((c) => c.name === n)?.short ?? n).join(", ");
+        setSortNote(`Picked: ${picked}.${r.brief.timing ? ` Start: ${r.brief.timing.toLowerCase()}.` : ""} Change anything, then continue.`);
+      }
+    } catch {
+      setSortNote("That did not work. Carry on by hand.");
+    }
+    setSorting(false);
+  };
 
   const reachOk = () => (channel === "email" ? EMAIL.test(contact.trim()) : contact.replace(/\D/g, "").length >= 7);
 
@@ -130,6 +158,38 @@ export default function ContactStudio({ intro, email, capabilities }: { intro: R
                 {UNSURE}
               </button>
             </div>
+            {ai && (
+              <div className="ct-ai">
+                <label className="ct-field">
+                  <span className="mono">Or describe it in your own words</span>
+                  <textarea rows={3} value={note} maxLength={1500} onChange={(e) => setNote(e.target.value)} aria-describedby="ct-ai-note" />
+                </label>
+                <button type="button" className="ct-ai-go mono" onClick={sort} disabled={sorting || note.trim().length < 12}>
+                  {sorting ? "Sorting" : "Sort it for me"}
+                </button>
+                <p id="ct-ai-note" className="ct-ai-small">
+                  The button sends this text to Google&rsquo;s Gemini to sort it. Leave out private details. <a href="/privacy" target="_blank" rel="noopener">
+                    Privacy
+                  </a>
+                </p>
+                <p className="ct-ai-status" role="status">
+                  {sortNote}
+                </p>
+                {brief && brief.projects.length > 0 && (
+                  <p className="ct-ai-small">
+                    Close to this:{" "}
+                    {brief.projects.map((p, i) => (
+                      <span key={p.slug}>
+                        {i > 0 && ", "}
+                        <a href={`/work/${p.slug}`} target="_blank" rel="noopener">
+                          {p.title}
+                        </a>
+                      </span>
+                    ))}
+                  </p>
+                )}
+              </div>
+            )}
             {actions({ ok: needs.length > 0 })}
           </>
         );
@@ -140,6 +200,12 @@ export default function ContactStudio({ intro, email, capabilities }: { intro: R
               Tell us a little <em>about it.</em>
             </h2>
             <p className="ct-hint">A line or two is plenty. Leave it blank if you would rather talk it through.</p>
+            {brief?.question && (
+              <p className="ct-ai-ask">
+                <span className="mono">One question</span>
+                {brief.question}
+              </p>
+            )}
             <label className="ct-field">
               <span className="sr-only">About your project</span>
               <textarea data-focus rows={5} value={note} maxLength={1500} onChange={(e) => setNote(e.target.value)} aria-labelledby="ct-q" />
@@ -372,7 +438,11 @@ export default function ContactStudio({ intro, email, capabilities }: { intro: R
               exit={{ opacity: 0, y: -16 }}
               transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
               onAnimationComplete={() => {
-                if (moved.current) form.current?.querySelector<HTMLElement>("[data-focus]")?.focus({ preventScroll: true });
+                if (!moved.current || !form.current) return;
+                form.current.querySelector<HTMLElement>("[data-focus]")?.focus({ preventScroll: true });
+                // A long first step can leave the next question above the screen on a phone.
+                const top = form.current.getBoundingClientRect().top;
+                if (top < 100) window.scrollBy({ top: top - 140 });
               }}
               onSubmit={(e) => {
                 e.preventDefault();

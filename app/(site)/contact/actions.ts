@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { CHANNELS, type Channel, type Enquiry } from "@/lib/schema";
 import { sendEnquiry } from "@/lib/mail";
-import { enquiriesStored, getEnquiries, saveEnquiries } from "@/lib/store";
+import { enquiriesStored, getContent, getEnquiries, getProjects, saveEnquiries } from "@/lib/store";
+import { askBrief, BRIEF_MAX, BRIEF_MIN, type Brief } from "@/lib/brief";
 
 export type EnquiryInput = {
   needs: string[];
@@ -34,6 +35,23 @@ function limited(key: string, max: number) {
   return false;
 }
 
+/** The caller's address as the host reports it, for rate limits. */
+async function caller() {
+  const h = await headers();
+  return (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+}
+
+/** Sorts a description into the form's choices. Its counters are separate, so it cannot use up real enquiries. */
+export async function draftBrief(description: string): Promise<{ ok: true; brief: Brief } | { ok: false; error: string }> {
+  const text = String(description ?? "").slice(0, BRIEF_MAX).trim();
+  if (text.length < BRIEF_MIN) return { ok: false, error: "Tell us a little more first." };
+  const who = await caller();
+  if (limited(`brief:${who}`, 5) || limited("brief:everyone", 60)) return { ok: false, error: "That is a lot in a short time. Carry on by hand." };
+  const [{ capabilities }, projects] = await Promise.all([getContent(), getProjects()]);
+  const brief = await askBrief(text, { capabilities, projects });
+  return brief ? { ok: true, brief } : { ok: false, error: "We could not sort that just now. Carry on by hand." };
+}
+
 export async function submitEnquiry(input: EnquiryInput): Promise<Result> {
   if (input.website) return { ok: true };
   const channel = CHANNELS.includes(input.channel) ? input.channel : "email";
@@ -59,8 +77,7 @@ export async function submitEnquiry(input: EnquiryInput): Promise<Result> {
   if ((enquiry.note.match(/https?:\/\//gi)?.length ?? 0) > 3) return { ok: false, error: "Please send fewer links in your message." };
 
   // Five an hour per address is plenty for a person; the total also caps scripts that rotate addresses.
-  const h = await headers();
-  const who = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  const who = await caller();
   if (limited(who, 5) || limited("everyone", 30)) return { ok: false, error: "That is a lot of messages in a short time. Please try again a little later." };
 
   try {

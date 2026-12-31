@@ -52,6 +52,13 @@ export default async function PrivacyPage() {
           reply goes to the address you gave. The website does not keep its own copy. The email stays with us and in the records of the email services that
           carry it.
         </p>
+        {process.env.GEMINI_API_KEY && (
+        <p>
+          The form also has an optional box to describe your project in your own words. If you press &ldquo;Sort it for me&rdquo;, the website sends that text
+          to Google&rsquo;s Gemini API, which picks the matching choices on the form. Your name and contact details are not sent unless you type them in that
+          box. We ask Google not to store the request. Nothing reaches us until you send the enquiry.
+        </p>
+        )}
         <p>To limit spam, your IP address is held temporarily in the server&rsquo;s memory to count recent messages. It is not added to the enquiry.</p>
 
         <h2>Analytics and error reports</h2>

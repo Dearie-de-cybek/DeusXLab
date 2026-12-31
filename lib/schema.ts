@@ -179,3 +179,7 @@ export const defaultProject = (): Omit<ProjectRecord, "slug"> => ({
 });
 
 export const uid = () => Math.random().toString(36).slice(2, 9);
+
+/** The contact form's fixed choices, shared by the form and the brief helper. */
+export const UNSURE = "Not sure yet, let’s talk";
+export const TIMING = ["As soon as possible", "Within a month", "In the next few months", "Just exploring for now"];

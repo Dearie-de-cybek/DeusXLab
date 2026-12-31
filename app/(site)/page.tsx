@@ -45,7 +45,7 @@ export default async function Home() {
       <SelectedWork projects={projects} />
       <Products products={site.products} />
       <Method kicker={content.method.kicker} stages={content.stages} />
-      <Partnership email={email} content={content} />
+      <Partnership email={email} content={content} ai={Boolean(process.env.GEMINI_API_KEY)} />
     </>
   );
 }

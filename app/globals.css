@@ -3358,3 +3358,37 @@ html.anim .brand-lab {
     overflow-x: visible;
   }
 }
+
+/* The optional "describe it" box under the contact form's service choices. */
+.ct-ai {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  padding-top: 18px;
+}
+.ct-ai .ct-field {
+  width: 100%;
+}
+.ct-ai-go {
+  background: none;
+  border: 1px solid var(--ink);
+  color: inherit;
+  padding: 12px 18px;
+}
+.ct-ai-go:disabled {
+  opacity: 0.4;
+}
+.ct-ai-small {
+  font-size: 0.85rem;
+  opacity: 0.65;
+  max-width: 56ch;
+}
+.ct-ai a {
+  text-decoration: underline;
+}
+.ct-ai-ask {
+  display: grid;
+  gap: 4px;
+  font-size: 1.1rem;
+}

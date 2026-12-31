@@ -27,6 +27,7 @@ export default async function ContactPage() {
       <ContactStudio
         capabilities={capabilities}
         email={email}
+        ai={Boolean(process.env.GEMINI_API_KEY)}
         intro={
         <header className="pg-head">
           <p className="mono">Contact</p>
