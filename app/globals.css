@@ -3387,9 +3387,6 @@ html.anim .brand-lab {
 .ct-ai a {
   text-decoration: underline;
 }
-.ct-ai-status:empty {
-  display: none;
-}
 .ct-ai-ask {
   display: grid;
   gap: 4px;

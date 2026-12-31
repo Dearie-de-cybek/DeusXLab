@@ -69,6 +69,7 @@ export default function ContactStudio({ intro, email, capabilities, ai = false }
   const sort = async () => {
     setSorting(true);
     setSortNote("");
+    setBrief(null);
     try {
       const r = await draftBrief(note);
       if (!r.ok) setSortNote(r.error);
@@ -79,7 +80,8 @@ export default function ContactStudio({ intro, email, capabilities, ai = false }
           return all.length > 1 ? all.filter((n) => n !== UNSURE) : all;
         });
         setTiming((cur) => cur || r.brief.timing);
-        setSortNote("Done. We picked what fits above. Change anything, then continue.");
+        const picked = r.brief.needs.map((n) => capabilities.find((c) => c.name === n)?.short ?? n).join(", ");
+        setSortNote(`Picked: ${picked}.${r.brief.timing ? ` Start: ${r.brief.timing.toLowerCase()}.` : ""} Change anything, then continue.`);
       }
     } catch {
       setSortNote("That did not work. Carry on by hand.");
@@ -166,7 +168,9 @@ export default function ContactStudio({ intro, email, capabilities, ai = false }
                   {sorting ? "Sorting" : "Sort it for me"}
                 </button>
                 <p id="ct-ai-note" className="ct-ai-small">
-                  The button sends this text to Google&rsquo;s Gemini to sort it. Leave out private details. <TLink href="/privacy">Privacy</TLink>
+                  The button sends this text to Google&rsquo;s Gemini to sort it. Leave out private details. <a href="/privacy" target="_blank" rel="noopener">
+                    Privacy
+                  </a>
                 </p>
                 <p className="ct-ai-status" role="status">
                   {sortNote}
@@ -434,7 +438,11 @@ export default function ContactStudio({ intro, email, capabilities, ai = false }
               exit={{ opacity: 0, y: -16 }}
               transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
               onAnimationComplete={() => {
-                if (moved.current) form.current?.querySelector<HTMLElement>("[data-focus]")?.focus({ preventScroll: true });
+                if (!moved.current || !form.current) return;
+                form.current.querySelector<HTMLElement>("[data-focus]")?.focus({ preventScroll: true });
+                // A long first step can leave the next question above the screen on a phone.
+                const top = form.current.getBoundingClientRect().top;
+                if (top < 100) window.scrollBy({ top: top - 140 });
               }}
               onSubmit={(e) => {
                 e.preventDefault();
